@@ -1,0 +1,67 @@
+{
+  "common": {
+    "retry": "Thử lại",
+    "empty": "Chưa có dữ liệu.",
+    "loading": "Đang tải…"
+  },
+  "tabs": {
+    "exams": "Đề thi",
+    "history": "Lịch sử",
+    "profile": "Tài khoản"
+  },
+  "auth": {
+    "title": "Đăng nhập",
+    "userName": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "required": "Vui lòng nhập đủ thông tin.",
+    "changePassword": "Đổi mật khẩu",
+    "mustChange": "Bạn phải đổi mật khẩu trước khi tiếp tục.",
+    "currentPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "confirmMismatch": "Mật khẩu nhập lại không khớp.",
+    "changed": "Đã đổi mật khẩu.",
+    "signOut": "Đăng xuất"
+  },
+  "exam": {
+    "detail": "Chi tiết đề",
+    "duration": "{{count}} phút",
+    "questions": "{{count}} câu",
+    "attempts": "Đã làm {{used}}/{{max}} lượt",
+    "officialScore": "Điểm chính thức: {{score}}",
+    "openFrom": "Mở từ {{time}}",
+    "openUntil": "Đến {{time}}",
+    "instructions": "Hướng dẫn",
+    "myAttempts": "Các lượt đã làm",
+    "attemptNumber": "Lượt {{number}}",
+    "takeOnWeb": "App chưa hỗ trợ làm bài. Hãy làm bài trên trang web.",
+    "score": "Điểm: {{score}}/{{max}}",
+    "scoreHidden": "Chưa công bố điểm"
+  },
+  "profile": {
+    "classes": "Lớp đang học",
+    "noClass": "Chưa được xếp lớp."
+  },
+  "availability": {
+    "NOT_STARTED": "Chưa mở",
+    "AVAILABLE": "Có thể làm bài",
+    "IN_PROGRESS": "Đang làm dở",
+    "NO_ATTEMPTS_LEFT": "Đã hết lượt",
+    "ENDED": "Đã kết thúc",
+    "CLOSED": "Đã đóng"
+  },
+  "attemptStatus": {
+    "IN_PROGRESS": "Đang làm",
+    "SUBMITTED": "Đã nộp",
+    "AUTO_SUBMITTED": "Tự động nộp",
+    "CANCELLED": "Đã hủy"
+  },
+  "errors": {
+    "NETWORK_ERROR": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
+    "API_URL_MISSING": "App chưa được cấu hình địa chỉ máy chủ (EXPO_PUBLIC_API_URL).",
+    "NOT_A_STUDENT": "App chỉ dành cho tài khoản học sinh.",
+    "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+    "UNKNOWN": "Đã xảy ra lỗi. Vui lòng thử lại."
+  }
+}

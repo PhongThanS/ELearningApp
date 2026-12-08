@@ -1,0 +1,11 @@
+/** Giờ Việt Nam (UTC+7, không có giờ mùa hè), dạng dd/MM/yyyy HH:mm như bản web. */
+export function formatDateTime(value: string): string {
+  const shifted = new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(shifted.getUTCDate())}/${two(shifted.getUTCMonth() + 1)}/${shifted.getUTCFullYear()} ${two(shifted.getUTCHours())}:${two(shifted.getUTCMinutes())}`;
+}
+
+/** Điểm tối đa 2 chữ số thập phân, dấu phẩy. Chỉ để hiển thị, app không tính điểm. */
+export function formatScore(value: number | null): string {
+  return value == null ? '—' : String(Number(value.toFixed(2))).replace('.', ',');
+}
