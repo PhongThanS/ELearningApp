@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "ELearning",
-    "slug": "elearning-app",
+    "slug": "eclass",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,11 +16,18 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "vn.sclass.app"
     },
     "plugins": [
       "expo-router"
     ],
-    "scheme": "elearning"
+    "scheme": "elearning",
+    "extra": {
+      "eas": {
+        "projectId": "1155e902-c185-4451-ba55-7c25cf44f930"
+      }
+    },
+    "owner": "phongthanss-team"
   }
 }

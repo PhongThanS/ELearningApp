@@ -36,6 +36,20 @@ Cần Node 24 và app **Expo Go** (bản hỗ trợ SDK 58). Điện thoại và
 Nếu điện thoại không kết nối được, kiểm tra Windows Firewall cho cổng 5136.
 Bản phát hành (không phải dev) chỉ chấp nhận `EXPO_PUBLIC_API_URL` bắt đầu bằng `https://`.
 
+## Đóng gói APK cho Android
+
+Build trên EAS của Expo (cần tài khoản tại expo.dev). Cấu hình ở `eas.json`, bản `preview` gọi `https://sclass.vn`.
+
+```powershell
+npx eas-cli@latest login
+```
+
+```powershell
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Lần đầu EAS hỏi tạo project và khóa ký (keystore): chọn đồng ý và để EAS giữ khóa. Xong sẽ có link và mã QR tải APK.
+
 ## Cấu trúc
 
 ```text
