@@ -1,35 +1,45 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, spacing, typography } from '@/lib/theme';
 
-export function Card({ title, children, onPress }: { title: string; children?: ReactNode; onPress?: () => void }) {
+export function Card({ title, children }: { title?: string; children?: ReactNode }) {
   return (
-    <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.body}>{children}</View>
-    </Pressable>
+    <View style={styles.card}>
+      {title ? (
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+      ) : null}
+      {children}
+    </View>
   );
 }
 
-export function Meta({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'success' | 'primary' }) {
-  return <Text style={{ color: colors[tone], fontSize: 14 }}>{children}</Text>;
+const tones = {
+  muted: colors.muted,
+  text: colors.text,
+  primary: colors.primaryStrong,
+  success: colors.successStrong,
+  warning: colors.warningStrong,
+  danger: colors.dangerStrong,
+};
+
+export function Meta({ children, tone = 'muted' }: { children: ReactNode; tone?: keyof typeof tones }) {
+  return <Text style={[styles.meta, { color: tones[tone] }]}>{children}</Text>;
 }
 
+export const cardStyle = {
+  backgroundColor: colors.surface,
+  borderWidth: 1,
+  borderColor: colors.border,
+  borderRadius: radius,
+  padding: spacing.lg,
+  gap: spacing.sm,
+} as const;
+
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  pressed: { opacity: 0.7 },
-  title: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  body: { gap: 4 },
+  card: cardStyle,
+  title: { ...typography.title, color: colors.text },
+  meta: typography.label,
 });

@@ -4,8 +4,8 @@ App di động cho học sinh của hệ thống ELearning. Cấu trúc thư m�
 
 ## Đã có
 
-Đăng nhập, đổi mật khẩu (kể cả bắt buộc đổi), danh sách đề, chi tiết đề và các lượt đã làm, lịch sử thi, tài khoản và lớp đang học.
-Chưa có: làm bài thi, xem lại bài, video, phòng luyện, điểm danh, test tự động.
+Đăng nhập, đổi mật khẩu (kể cả bắt buộc đổi); bốn tab: Đề thi (được giao, đề luyện, lọc và tìm), Lịch sử thi, Thông tin (lớp đang học), Tài khoản; chi tiết đề và các lượt đã làm.
+Chưa có: làm bài thi, kết quả và xem lại bài, điểm tháng, điểm danh, chi tiết lớp, video, phòng luyện.
 
 ## Chạy thử trên điện thoại
 
@@ -36,6 +36,14 @@ Cần Node 24 và app **Expo Go** (bản hỗ trợ SDK 58). Điện thoại và
 Nếu điện thoại không kết nối được, kiểm tra Windows Firewall cho cổng 5136.
 Bản phát hành (không phải dev) chỉ chấp nhận `EXPO_PUBLIC_API_URL` bắt đầu bằng `https://`.
 
+## Kiểm tra
+
+```powershell
+npm run lint; npm run typecheck; npm test; npx expo-doctor
+```
+
+Test (`*.test.ts`) đặt cạnh file được kiểm, chạy bằng `jest-expo`; server giả nằm ở `src/test/fake-server.ts`.
+
 ## Đóng gói APK cho Android
 
 Build trên EAS của Expo (cần tài khoản tại expo.dev). Cấu hình ở `eas.json`, bản `preview` gọi `https://sclass.vn`.
@@ -55,9 +63,10 @@ Lần đầu EAS hỏi tạo project và khóa ký (keystore): chọn đồng ý
 ```text
 src/
   app/          route (Expo Router), chỉ gọi lại màn hình trong features
-  features/     auth, exams, history, profile
+  features/     auth, exams, history, info, profile
   components/   UI dùng chung
   lib/          api, i18n, định dạng, màu
+  test/         công cụ dùng trong test
   translations/ vi.json
 ```
 

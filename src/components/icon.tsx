@@ -1,0 +1,38 @@
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import type { ColorValue } from 'react-native';
+import { View } from 'react-native';
+
+import { colors } from '@/lib/theme';
+
+/** iOS dùng SF Symbols; Android và web dùng Material Symbols, thiếu tên riêng thì không hiện. */
+const symbols = {
+  exams: { ios: 'doc.text', android: 'description', web: 'description' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
+  info: { ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' },
+  profile: { ios: 'person', android: 'person', web: 'person' },
+  doing: { ios: 'pencil', android: 'edit', web: 'edit' },
+  todo: { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' },
+  upcoming: { ios: 'clock', android: 'schedule', web: 'schedule' },
+  alert: { ios: 'exclamationmark.circle', android: 'error', web: 'error' },
+  check: { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
+  cancel: { ios: 'xmark.circle', android: 'cancel', web: 'cancel' },
+  grading: { ios: 'hourglass', android: 'hourglass_empty', web: 'hourglass_empty' },
+  hidden: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
+  visible: { ios: 'eye', android: 'visibility', web: 'visibility' },
+  calendar: { ios: 'calendar', android: 'calendar_today', web: 'calendar_today' },
+  search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
+  next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  offline: { ios: 'wifi.slash', android: 'cloud_off', web: 'cloud_off' },
+  close: { ios: 'xmark', android: 'close', web: 'close' },
+} satisfies Record<string, SymbolViewProps['name']>;
+
+export type IconName = keyof typeof symbols;
+
+/** Icon trang trí: luôn đi kèm chữ (hoặc nhãn đọc ở nút bọc ngoài) nên ẩn với trình đọc màn hình. */
+export function Icon({ name, size = 20, color = colors.muted }: { name: IconName; size?: number; color?: ColorValue }) {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <SymbolView name={symbols[name]} size={size} tintColor={color} />
+    </View>
+  );
+}

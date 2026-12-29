@@ -4,15 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Banner } from '@/components/banner';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
 import { errorMessage } from '@/lib/i18n';
-import { colors, spacing } from '@/lib/theme';
+import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 import { useSession } from './session-store';
 
 export function LoginScreen() {
   const { t } = useTranslation();
   const signIn = useSession((s) => s.signIn);
+  const expired = useSession((s) => s.expired);
   const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
   const [missing, setMissing] = useState(false);
@@ -32,8 +34,17 @@ export function LoginScreen() {
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView style={styles.screen} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>{t('auth.title')}</Text>
-          <TextField label={t('auth.userName')} value={userName} onChangeText={setUserName} autoComplete="username" />
+          <Text style={styles.brand}>{t('auth.brand')}</Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            {t('auth.title')}
+          </Text>
+          {expired ? <Banner message={t('auth.expired')} /> : null}
+          <TextField
+            label={t('auth.userNameOrEmail')}
+            value={userName}
+            onChangeText={setUserName}
+            autoComplete="username"
+          />
           <TextField
             label={t('auth.password')}
             value={password}
@@ -44,6 +55,7 @@ export function LoginScreen() {
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Button title={t('auth.submit')} onPress={submit} loading={login.isPending} />
+          <Text style={styles.hint}>{t('auth.forgot')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -52,7 +64,17 @@ export function LoginScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.lg },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text },
-  error: { color: colors.danger },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    width: '100%',
+    maxWidth: maxWidth.form,
+    alignSelf: 'center',
+    padding: spacing.xl,
+    gap: spacing.lg,
+  },
+  brand: { fontSize: 32, fontWeight: '800', color: colors.primaryStrong },
+  title: { ...typography.heading, color: colors.text },
+  error: { ...typography.label, color: colors.dangerStrong },
+  hint: { ...typography.label, color: colors.muted, textAlign: 'center' },
 });

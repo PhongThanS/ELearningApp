@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { ApiError, refreshSession, setAccessToken, setSessionHandlers, settleRefresh, toApiError } from '@/lib/api/client';
+import { ApiError, refreshSession, setSessionHandlers, settleRefresh, startSession, toApiError } from '@/lib/api/client';
 import type { AuthResponse, AuthUser } from '@/lib/api/types';
 import { queryClient } from '@/lib/query-client';
 import { authApi } from './api';
@@ -10,6 +10,8 @@ type SessionStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
 interface SessionState {
   status: SessionStatus;
   user: AuthUser | null;
+  /** Đang dùng app thì server từ chối phiên: màn đăng nhập nói rõ là phiên đã hết hạn. */
+  expired: boolean;
   restore: () => Promise<void>;
   signIn: (userName: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -21,16 +23,23 @@ const isStudent = (user: AuthUser) => user.roles.includes('STUDENT');
 function apply(session: AuthResponse | null) {
   // Tài khoản không phải học viên không được vào app; backend vẫn là nơi kiểm tra quyền
   const user = session && isStudent(session.user) ? session.user : null;
-  setAccessToken(user ? (session?.accessToken ?? null) : null);
-  if (!user) {
+  // Dữ liệu trong bộ nhớ đệm chỉ thuộc về một tài khoản
+  if (!user || user.id !== useSession.getState().user?.id) {
     queryClient.clear();
   }
-  useSession.setState({ user, status: user ? 'signedIn' : 'signedOut' });
+  useSession.setState({ user, status: user ? 'signedIn' : 'signedOut', expired: false });
+}
+
+/** Phiên mới do người dùng tạo hoặc kết thúc: đổi token rồi mới đổi giao diện. */
+function begin(session: AuthResponse | null) {
+  startSession(session?.accessToken ?? null);
+  apply(session);
 }
 
 export const useSession = create<SessionState>()((set) => ({
   status: 'loading',
   user: null,
+  expired: false,
 
   /** Khi mở app: dựng lại phiên từ cookie refresh token. */
   restore: async () => {
@@ -38,19 +47,19 @@ export const useSession = create<SessionState>()((set) => ({
     try {
       await refreshSession();
     } catch {
-      set({ status: 'unreachable' });
+      set((state) => (state.status === 'loading' ? { status: 'unreachable' } : state));
     }
   },
 
   signIn: async (userName, password) => {
+    await settleRefresh();
     const session = await authApi.login(userName, password);
-    queryClient.clear();
     if (!isStudent(session.user)) {
       await authApi.logout().catch(() => undefined);
-      apply(null);
+      begin(null);
       throw new ApiError(403, 'NOT_A_STUDENT', 'NOT_A_STUDENT');
     }
-    apply(session);
+    begin(session);
   },
 
   signOut: async () => {
@@ -63,16 +72,26 @@ export const useSession = create<SessionState>()((set) => ({
         throw error;
       }
     }
-    apply(null);
+    begin(null);
   },
 
   changePassword: async (currentPassword, newPassword) => {
-    apply(await authApi.changePassword(currentPassword, newPassword));
+    begin(await authApi.changePassword(currentPassword, newPassword));
   },
 }));
 
 setSessionHandlers({
-  sessionChanged: apply,
+  // Refresh trả về tài khoản không còn là học viên thì token cũng phải bỏ
+  sessionChanged: (session) => {
+    if (session && !isStudent(session.user)) {
+      begin(null);
+      return;
+    }
+    // Mở app mà cookie đã hết thì không tính là hết phiên: lúc đó chưa đăng nhập
+    const expired = !session && useSession.getState().status === 'signedIn';
+    apply(session);
+    useSession.setState({ expired });
+  },
   passwordChangeRequired: () => {
     const { user } = useSession.getState();
     if (user) {

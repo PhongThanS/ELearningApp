@@ -1,61 +1,70 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { request } from '@/lib/api/client';
-import type { Paged } from '@/lib/api/types';
-import { colors, spacing } from '@/lib/theme';
+import { type PageFilters, usePagedQuery } from '@/lib/api/paging';
+import { colors, maxWidth, spacing } from '@/lib/theme';
+import { StaleBanner } from './banner';
+import { SkeletonCards } from './skeleton-cards';
 import { StateView } from './state-view';
-
-const PAGE_SIZE = 20;
+import { useLayout } from './use-layout';
 
 interface PagedListProps<T> {
   url: string;
+  /** Tham số lọc gửi lên server; mỗi bộ lọc có dữ liệu riêng. */
+  filters?: PageFilters;
+  /** Khai báo ngoài component để danh sách không phải tính lại mỗi lần vẽ. */
   keyOf: (item: T) => string;
   renderItem: (item: T) => ReactElement;
+  /** Phần đầu cuộn cùng danh sách (ô tìm, ghi chú); vẫn hiện khi đang tải, lỗi, rỗng. */
+  header?: ReactElement | null;
+  /** Câu và nút khi không có dòng nào. */
+  empty: { message: string; action?: { label: string; onPress: () => void } };
 }
 
 /** Danh sách phân trang phía server, tải thêm khi cuộn tới cuối, kéo xuống để làm mới. */
-export function PagedList<T>({ url, keyOf, renderItem }: PagedListProps<T>) {
-  const query = useInfiniteQuery({
-    queryKey: [url],
-    initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) =>
-      request<Paged<T>>({ url, params: { page: pageParam, pageSize: PAGE_SIZE }, signal }),
-    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
-  });
-
-  if (query.isPending) {
-    return <StateView loading />;
-  }
-  if (query.isError && !query.data) {
-    return <StateView error={query.error} onRetry={() => void query.refetch()} />;
-  }
+export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty }: PagedListProps<T>) {
+  const { t } = useTranslation();
+  const { columns, gutter } = useLayout();
+  const list = usePagedQuery<T>(url, filters, keyOf);
 
   return (
     <FlatList
-      data={query.data.pages.flatMap((p) => p.items)}
+      // FlatList không đổi được số cột khi đang hiện
+      key={columns}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? styles.row : undefined}
+      data={list.items}
       keyExtractor={keyOf}
-      renderItem={({ item }) => renderItem(item)}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={query.isRefetching && !query.isFetchingNextPage}
-          onRefresh={() => void query.refetch()}
-        />
-      }
+      renderItem={({ item }) => <View style={{ flex: 1 / columns }}>{renderItem(item)}</View>}
+      contentContainerStyle={[styles.content, { padding: gutter }]}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={<RefreshControl refreshing={list.isRefreshing} onRefresh={list.refresh} />}
       onEndReachedThreshold={0.4}
-      onEndReached={() => {
-        if (query.hasNextPage && !query.isFetching && !query.isError) {
-          void query.fetchNextPage();
-        }
-      }}
-      ListEmptyComponent={<StateView />}
+      onEndReached={list.loadMore}
+      ListHeaderComponent={
+        // Không có gì thì không dựng khung rỗng, tránh thừa một khoảng ở đầu danh sách
+        header || list.refreshError ? (
+          <View style={styles.header}>
+            {header}
+            {list.refreshError ? <StaleBanner onRetry={list.retry} /> : null}
+          </View>
+        ) : undefined
+      }
+      ListEmptyComponent={
+        list.isLoading ? (
+          <SkeletonCards />
+        ) : list.loadError ? (
+          <StateView error={list.loadError} onRetry={list.retry} />
+        ) : (
+          <StateView message={empty.message} action={empty.action} />
+        )
+      }
       ListFooterComponent={
-        query.isError ? (
-          <StateView error={query.error} onRetry={() => void query.refetch()} />
-        ) : query.isFetchingNextPage ? (
-          <ActivityIndicator color={colors.primary} />
+        list.moreError ? (
+          <StateView error={list.moreError} onRetry={list.retry} />
+        ) : list.isLoadingMore ? (
+          <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
         ) : undefined
       }
     />
@@ -63,5 +72,7 @@ export function PagedList<T>({ url, keyOf, renderItem }: PagedListProps<T>) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, padding: spacing.lg, gap: spacing.md },
+  content: { flexGrow: 1, width: '100%', maxWidth: maxWidth.list, alignSelf: 'center', gap: spacing.md },
+  header: { gap: spacing.md },
+  row: { gap: spacing.md },
 });

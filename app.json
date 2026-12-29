@@ -3,7 +3,7 @@
     "name": "ELearning",
     "slug": "eclass",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
@@ -17,7 +17,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "vn.sclass.app"
+      "package": "vn.sclass.app",
+      "allowBackup": false
     },
     "plugins": [
       "expo-router"

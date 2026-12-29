@@ -41,19 +41,38 @@ export interface AuthResponse {
 export type ExamAvailability = 'NOT_STARTED' | 'AVAILABLE' | 'IN_PROGRESS' | 'NO_ATTEMPTS_LEFT' | 'ENDED' | 'CLOSED';
 export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'AUTO_SUBMITTED' | 'CANCELLED';
 
-export interface StudentExamItem {
+/** Đề tính điểm hoặc đề luyện (làm lại không giới hạn, không tính giờ). */
+export type ExamKind = 'GRADED' | 'PRACTICE';
+
+/** Phần chung của danh sách đề và chi tiết đề. */
+export interface StudentExamBase {
+  kind: ExamKind;
   examId: string;
   code: string;
   name: string;
   startAt: string | null;
   endAt: string | null;
+  /** 0 = không giới hạn thời gian (mọi đề luyện, và đề tính điểm không đặt giờ). */
   durationMinutes: number;
   questionCount: number;
+  /** 0 ở đề luyện = làm lại không giới hạn. */
   maxAttempts: number;
   usedAttempts: number;
   remainingAttempts: number;
+  inProgressAttemptId: string | null;
   officialScore: number | null;
   availability: ExamAvailability;
+}
+
+export interface StudentExamItem extends StudentExamBase {
+  /** Lượt đã nộp gần nhất, kể cả trên phiên bản cũ của đề. */
+  latestAttemptId: string | null;
+  categoryName: string | null;
+  /** null khi chưa có điểm hoặc chưa được xem điểm. */
+  officialMaxScore: number | null;
+  /** null = đề công khai, không gán riêng cho học sinh. */
+  assignedByName: string | null;
+  assignedAt: string | null;
 }
 
 export interface StudentAttemptSummary {
@@ -65,14 +84,22 @@ export interface StudentAttemptSummary {
   scoreVisible: boolean;
   totalScore: number | null;
   maxScore: number | null;
+  percentage: number | null;
+  passed: boolean | null;
+  /** Còn câu tự luận chờ chấm: chưa có điểm. */
+  pendingManualGrading: boolean;
 }
 
-export interface StudentExamDetail extends StudentExamItem {
+export interface StudentExamAttempt extends StudentAttemptSummary {
+  expiredAt: string;
+}
+
+export interface StudentExamDetail extends StudentExamBase {
   description: string | null;
   instructions: string | null;
   maxScore: number;
   passPercentage: number | null;
-  attempts: StudentAttemptSummary[];
+  attempts: StudentExamAttempt[];
 }
 
 export interface StudentHistoryItem extends StudentAttemptSummary {

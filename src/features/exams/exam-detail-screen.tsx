@@ -1,69 +1,162 @@
-import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Banner, StaleBanner } from '@/components/banner';
 import { Card, Meta } from '@/components/card';
 import { StateView } from '@/components/state-view';
-import { request } from '@/lib/api/client';
-import type { StudentExamDetail } from '@/lib/api/types';
-import { formatDateTime } from '@/lib/format';
-import { colors, spacing } from '@/lib/theme';
+import { StatusBadge, type Tone } from '@/components/status-badge';
+import { useLayout } from '@/components/use-layout';
+import { toApiError } from '@/lib/api/client';
+import type { ExamAvailability, StudentExamDetail } from '@/lib/api/types';
+import { formatDateTime, formatScore } from '@/lib/format';
+import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 import { AttemptScore } from './attempt-score';
+import { examNotice, hasUnlimitedAttempts, isUntimed, shortTimeMinutes } from './exam-logic';
+import { useStudentExam } from './queries';
+
+const availabilityTones: Record<ExamAvailability, Tone> = {
+  NOT_STARTED: 'neutral',
+  AVAILABLE: 'success',
+  IN_PROGRESS: 'warning',
+  NO_ATTEMPTS_LEFT: 'neutral',
+  ENDED: 'danger',
+  CLOSED: 'danger',
+};
 
 export function ExamDetailScreen() {
   const { t } = useTranslation();
+  const { gutter } = useLayout();
   const { examId } = useLocalSearchParams<{ examId: string }>();
-  const query = useQuery({
-    queryKey: ['/student/exams', examId],
-    queryFn: ({ signal }) =>
-      request<StudentExamDetail>({ url: `/student/exams/${encodeURIComponent(examId)}`, signal }),
-  });
+  const query = useStudentExam(examId);
+  const retry = () => void query.refetch();
 
+  // Đề bị gỡ khỏi học sinh: bỏ cả dữ liệu đã tải trước đó
+  if (query.error && toApiError(query.error).status === 404) {
+    return (
+      <StateView
+        message={t('exam.notFound')}
+        action={{ label: t('exam.backToList'), onPress: () => router.dismissTo('/') }}
+      />
+    );
+  }
   if (query.isPending) {
     return <StateView loading />;
   }
   if (!query.data) {
-    return <StateView error={query.error} onRetry={() => void query.refetch()} />;
+    return <StateView error={query.error} onRetry={retry} />;
   }
 
   const exam = query.data;
+  const notice = examNotice(exam);
+  const shortTime = shortTimeMinutes(exam);
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}>
-      <Card title={exam.name}>
-        <Meta>
-          {t('exam.duration', { count: exam.durationMinutes })} · {t('exam.questions', { count: exam.questionCount })}
-        </Meta>
-        <Meta>{t('exam.attempts', { used: exam.usedAttempts, max: exam.maxAttempts })}</Meta>
-        {exam.startAt ? <Meta>{t('exam.openFrom', { time: formatDateTime(exam.startAt) })}</Meta> : null}
-        {exam.endAt ? <Meta>{t('exam.openUntil', { time: formatDateTime(exam.endAt) })}</Meta> : null}
-        <Meta tone="primary">{t(`availability.${exam.availability}`)}</Meta>
+    <View style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { padding: gutter }]}
+        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={retry} />}>
+        {query.isError && !query.isFetching ? <StaleBanner onRetry={retry} /> : null}
+
+        <Text accessibilityRole="header" style={styles.name}>
+          {exam.name}
+        </Text>
+        <View style={styles.badges}>
+          <StatusBadge tone={availabilityTones[exam.availability]} label={t(`availability.${exam.availability}`)} />
+          <Meta>{t(`examKind.${exam.kind}`)}</Meta>
+        </View>
         {exam.description ? <Text style={styles.text}>{exam.description}</Text> : null}
-      </Card>
 
-      {exam.instructions ? (
-        <Card title={t('exam.instructions')}>
-          <Text style={styles.text}>{exam.instructions}</Text>
+        <Card>
+          {facts(exam, t).map(([label, value]) => (
+            <View key={label} style={styles.fact}>
+              <Text style={styles.factLabel}>{label}</Text>
+              <Text style={styles.factValue}>{value}</Text>
+            </View>
+          ))}
         </Card>
-      ) : null}
 
-      <Text style={styles.note}>{t('exam.takeOnWeb')}</Text>
+        {shortTime !== null && exam.endAt ? (
+          <Banner message={t('exam.shortTime', { time: formatDateTime(exam.endAt), count: shortTime })} />
+        ) : null}
 
-      {exam.attempts.length > 0 ? <Text style={styles.heading}>{t('exam.myAttempts')}</Text> : null}
-      {exam.attempts.map((attempt) => (
-        <Card key={attempt.attemptId} title={t('exam.attemptNumber', { number: attempt.attemptNumber })}>
-          <AttemptScore attempt={attempt} />
-        </Card>
-      ))}
-    </ScrollView>
+        {exam.instructions ? (
+          <Card title={t('exam.instructions')}>
+            <Text style={styles.text}>{exam.instructions}</Text>
+          </Card>
+        ) : null}
+
+        {exam.attempts.length > 0 ? (
+          <Text accessibilityRole="header" style={styles.heading}>
+            {t('exam.myAttempts')}
+          </Text>
+        ) : null}
+        {exam.attempts.map((attempt) => (
+          <Card key={attempt.attemptId}>
+            <Meta tone="text">
+              {t('exam.attemptNumber', { number: attempt.attemptNumber })} ·{' '}
+              {formatDateTime(attempt.submittedAt ?? attempt.startedAt)}
+              {attempt.status === 'SUBMITTED' || attempt.status === 'AUTO_SUBMITTED'
+                ? ` · ${t(`attemptStatus.${attempt.status}`)}`
+                : ''}
+            </Meta>
+            <AttemptScore attempt={attempt} />
+          </Card>
+        ))}
+      </ScrollView>
+
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.footer}>
+        <Text style={styles.notice}>
+          {notice === 'NOT_STARTED' && exam.startAt
+            ? t('examNotice.OPENS_AT', { time: formatDateTime(exam.startAt) })
+            : t(`examNotice.${notice}`)}
+        </Text>
+      </SafeAreaView>
+    </View>
   );
 }
 
+/** Các dòng "nhãn – giá trị". Đề không giới hạn không bao giờ hiện "0 phút" hay "n/0 lượt". */
+function facts(exam: StudentExamDetail, t: TFunction): [string, string][] {
+  const rows: [string, string][] = [
+    [t('exam.time'), isUntimed(exam) ? t('exam.unlimited') : t('exam.duration', { count: exam.durationMinutes })],
+    [
+      t('exam.questionCount'),
+      `${t('exam.questions', { count: exam.questionCount })} · ${t('exam.points', { score: formatScore(exam.maxScore) })}`,
+    ],
+  ];
+  if (exam.passPercentage != null) {
+    rows.push([t('exam.passScore'), `${formatScore(exam.passPercentage)}%`]);
+  }
+  rows.push([
+    t('exam.attemptLimit'),
+    hasUnlimitedAttempts(exam)
+      ? t('exam.practiceAttempts', { count: exam.usedAttempts })
+      : t('exam.usedAttempts', { used: exam.usedAttempts, max: exam.maxAttempts }),
+  ]);
+  const from = exam.startAt ? formatDateTime(exam.startAt) : null;
+  const to = exam.endAt ? formatDateTime(exam.endAt) : null;
+  if (from || to) {
+    rows.push([
+      t('exam.openPeriod'),
+      from && to ? `${from} – ${to}` : from ? t('exam.openFrom', { time: from }) : t('exam.openUntil', { time: to }),
+    ]);
+  }
+  return rows;
+}
+
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md },
-  text: { color: colors.text },
-  note: { color: colors.muted, textAlign: 'center' },
-  heading: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  screen: { flex: 1 },
+  content: { width: '100%', maxWidth: maxWidth.reading, alignSelf: 'center', gap: spacing.md },
+  name: { ...typography.heading, color: colors.text },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
+  text: { ...typography.body, color: colors.text },
+  // Cỡ chữ lớn: giá trị tự xuống dòng dưới nhãn
+  fact: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.md },
+  factLabel: { ...typography.label, color: colors.muted },
+  factValue: { ...typography.label, color: colors.text, fontWeight: '600', flexShrink: 1 },
+  heading: { ...typography.title, color: colors.text },
+  footer: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+  notice: { ...typography.body, color: colors.text, textAlign: 'center', padding: spacing.lg },
 });

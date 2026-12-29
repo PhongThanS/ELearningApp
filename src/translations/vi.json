@@ -1,19 +1,29 @@
 {
   "common": {
     "retry": "Thử lại",
+    "cancel": "Hủy",
+    "viewAll": "Xem tất cả",
+    "clearSearch": "Xóa từ khóa",
+    "stale": "Không kết nối được máy chủ. Dữ liệu có thể đã cũ.",
     "empty": "Chưa có dữ liệu.",
     "loading": "Đang tải…"
   },
   "tabs": {
     "exams": "Đề thi",
-    "history": "Lịch sử",
+    "history": "Lịch sử thi",
+    "info": "Thông tin",
     "profile": "Tài khoản"
   },
   "auth": {
+    "brand": "SClass",
     "title": "Đăng nhập",
-    "userName": "Tên đăng nhập",
+    "userNameOrEmail": "Tên đăng nhập hoặc email",
     "password": "Mật khẩu",
+    "showPassword": "Hiện: {{field}}",
+    "hidePassword": "Ẩn: {{field}}",
     "submit": "Đăng nhập",
+    "forgot": "Quên mật khẩu? Hãy liên hệ giáo viên hoặc quản trị viên.",
+    "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
     "required": "Vui lòng nhập đủ thông tin.",
     "changePassword": "Đổi mật khẩu",
     "mustChange": "Bạn phải đổi mật khẩu trước khi tiếp tục.",
@@ -22,26 +32,96 @@
     "confirmPassword": "Nhập lại mật khẩu mới",
     "confirmMismatch": "Mật khẩu nhập lại không khớp.",
     "changed": "Đã đổi mật khẩu.",
-    "signOut": "Đăng xuất"
+    "signOut": "Đăng xuất",
+    "signOutTitle": "Đăng xuất?",
+    "signOutMessage": "Bạn sẽ phải đăng nhập lại để dùng app."
   },
   "exam": {
     "detail": "Chi tiết đề",
+    "assigned": "Được giao",
+    "searchAssigned": "Tìm kiếm đề được giao...",
+    "searchPractice": "Tìm kiếm đề luyện...",
+    "doing": "Bài đang làm",
+    "moreDoing": "Còn {{count}} bài đang làm",
+    "view": "Xem đề",
+    "expired": "Đã hết hạn",
+    "due": "Hạn nộp: {{value}}",
+    "dueClosed": "Đã đóng",
+    "unlimited": "Không giới hạn",
+    "untimed": "Không giới hạn thời gian",
     "duration": "{{count}} phút",
     "questions": "{{count}} câu",
-    "attempts": "Đã làm {{used}}/{{max}} lượt",
-    "officialScore": "Điểm chính thức: {{score}}",
+    "points": "{{score}} điểm",
+    "assignedBy": "{{name}} giao {{time}}",
+    "score": "Điểm: {{score}}/{{max}}",
+    "scoreOnly": "Điểm: {{score}}",
+    "truncated": "Chỉ hiện 1.000 đề đầu.",
+    "emptyAssigned": "Chưa có đề nào được giao.",
+    "emptyPractice": "Hiện chưa có đề luyện nào dành cho bạn.",
+    "noMatch": "Không có đề nào phù hợp.",
+    "time": "Thời gian",
+    "questionCount": "Số câu",
+    "passScore": "Điểm đạt",
+    "attemptLimit": "Lượt thi",
+    "usedAttempts": "Đã dùng {{used}}/{{max}}",
+    "practiceAttempts": "Đã làm {{count}} lần, làm lại không giới hạn",
+    "openPeriod": "Thời gian mở",
     "openFrom": "Mở từ {{time}}",
     "openUntil": "Đến {{time}}",
+    "shortTime": "Đề đóng lúc {{time}}, bạn chỉ còn khoảng {{count}} phút.",
     "instructions": "Hướng dẫn",
-    "myAttempts": "Các lượt đã làm",
+    "myAttempts": "Các lượt thi của bạn",
     "attemptNumber": "Lượt {{number}}",
-    "takeOnWeb": "App chưa hỗ trợ làm bài. Hãy làm bài trên trang web.",
-    "score": "Điểm: {{score}}/{{max}}",
-    "scoreHidden": "Chưa công bố điểm"
+    "continueOnWeb": "Làm tiếp trên trang web.",
+    "grading": "Đang chấm",
+    "scoreHidden": "Chưa công bố điểm",
+    "notFound": "Không tìm thấy đề thi.",
+    "backToList": "Về danh sách đề"
   },
-  "profile": {
+  "examKind": {
+    "GRADED": "Đề tính điểm",
+    "PRACTICE": "Đề luyện"
+  },
+  "examState": {
+    "DOING": "Đang làm",
+    "TODO": "Chưa làm",
+    "UPCOMING": "Sắp mở",
+    "OVERDUE": "Quá hạn",
+    "DONE": "Đã nộp"
+  },
+  "examFilter": {
+    "ALL": "Tất cả",
+    "ACTION": "Cần làm",
+    "DONE": "Đã nộp",
+    "OVERDUE": "Quá hạn"
+  },
+  "examNotice": {
+    "TAKE_ON_WEB": "App chưa hỗ trợ làm bài. Hãy làm bài trên trang web.",
+    "NOT_STARTED": "Đề chưa mở.",
+    "OPENS_AT": "Đề mở lúc {{time}}.",
+    "NO_ATTEMPTS_LEFT": "Bạn đã dùng hết số lượt thi.",
+    "NOT_OPEN": "Đề thi hiện không mở."
+  },
+  "history": {
+    "graded": "Đề chấm điểm",
+    "submittedAt": "Nộp {{time}}",
+    "startedAt": "Bắt đầu {{time}}",
+    "practiceNote": "Mỗi đề luyện chỉ giữ lần làm gần nhất.",
+    "emptyGraded": "Bạn chưa làm đề chấm điểm nào.",
+    "emptyPractice": "Bạn chưa làm đề luyện nào."
+  },
+  "info": {
+    "title": "Thông tin học tập",
+    "onWeb": "Điểm tháng và điểm danh hiện xem trên trang web.",
     "classes": "Lớp đang học",
-    "noClass": "Chưa được xếp lớp."
+    "noClass": "Bạn chưa được xếp vào lớp nào."
+  },
+  "evaluation": {
+    "FAILED": "Chưa đạt",
+    "PASSED": "Đạt",
+    "FAIR": "Khá",
+    "GOOD": "Tốt",
+    "EXCELLENT": "Xuất sắc"
   },
   "availability": {
     "NOT_STARTED": "Chưa mở",

@@ -10,7 +10,9 @@ import { useSession } from '@/features/auth/session-store';
 import { ApiError } from '@/lib/api/client';
 import { env } from '@/lib/env';
 import { i18n } from '@/lib/i18n';
+import { useScreenOrientation } from '@/lib/orientation';
 import { queryClient } from '@/lib/query-client';
+import { colors } from '@/lib/theme';
 
 export default function RootLayout() {
   return (
@@ -29,6 +31,7 @@ function RootNavigator() {
   const status = useSession((s) => s.status);
   const mustChangePassword = useSession((s) => s.user?.mustChangePassword ?? false);
   const restore = useSession((s) => s.restore);
+  const orientation = useScreenOrientation();
 
   useEffect(() => {
     void restore();
@@ -46,7 +49,7 @@ function RootNavigator() {
 
   const signedIn = status === 'signedIn';
   return (
-    <Stack>
+    <Stack screenOptions={{ orientation, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Protected guard={signedIn && !mustChangePassword}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="exams/[examId]" options={{ title: i18n.t('exam.detail') }} />

@@ -7,18 +7,18 @@ import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
 import { errorMessage } from '@/lib/i18n';
-import { colors, spacing } from '@/lib/theme';
+import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 import { useSession } from './session-store';
+import { SignOutButton } from './sign-out-button';
 
 export function ChangePasswordScreen() {
   const { t } = useTranslation();
   const forced = useSession((s) => s.user?.mustChangePassword ?? false);
   const changePassword = useSession((s) => s.changePassword);
-  const signOut = useSession((s) => s.signOut);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [invalid, setInvalid] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<'required' | 'mismatch' | null>(null);
 
   const change = useMutation({
     mutationFn: () => changePassword(current, next),
@@ -31,36 +31,38 @@ export function ChangePasswordScreen() {
       }
     },
   });
-  const leave = useMutation({ mutationFn: signOut });
 
   const submit = () => {
-    const problem = !current || !next ? t('auth.required') : next !== confirm ? t('auth.confirmMismatch') : null;
+    const problem = !current || !next ? 'required' : next !== confirm ? 'mismatch' : null;
     setInvalid(problem);
     if (!problem && !change.isPending) {
       change.mutate();
     }
   };
 
-  const failure = change.error ?? leave.error;
-  const error = invalid ?? (failure ? errorMessage(failure) : null);
+  const error = invalid === 'required' ? t('auth.required') : change.error ? errorMessage(change.error) : null;
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {forced ? <Text style={styles.notice}>{t('auth.mustChange')}</Text> : null}
       <TextField label={t('auth.currentPassword')} value={current} onChangeText={setCurrent} secureTextEntry />
       <TextField label={t('auth.newPassword')} value={next} onChangeText={setNext} secureTextEntry />
-      <TextField label={t('auth.confirmPassword')} value={confirm} onChangeText={setConfirm} secureTextEntry />
+      <TextField
+        label={t('auth.confirmPassword')}
+        value={confirm}
+        onChangeText={setConfirm}
+        secureTextEntry
+        error={invalid === 'mismatch' ? t('auth.confirmMismatch') : null}
+      />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Button title={t('auth.changePassword')} onPress={submit} loading={change.isPending} />
-      {forced ? (
-        <Button title={t('auth.signOut')} variant="outline" onPress={() => leave.mutate()} loading={leave.isPending} />
-      ) : null}
+      {forced ? <SignOutButton variant="outline" /> : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.xl, gap: spacing.lg },
-  notice: { color: colors.text },
-  error: { color: colors.danger },
+  content: { width: '100%', maxWidth: maxWidth.form, alignSelf: 'center', padding: spacing.xl, gap: spacing.lg },
+  notice: { ...typography.body, color: colors.text },
+  error: { ...typography.label, color: colors.dangerStrong },
 });

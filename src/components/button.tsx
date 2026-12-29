@@ -1,31 +1,48 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, spacing, touchSize, typography } from '@/lib/theme';
+import { Icon, type IconName } from './icon';
+
+/** Nền đặc hay chỉ viền, và màu của nút; chữ trên nền đặc luôn trắng. */
+const variants = {
+  primary: { filled: true, tint: colors.primary },
+  outline: { filled: false, tint: colors.primary },
+  danger: { filled: false, tint: colors.dangerStrong },
+  success: { filled: true, tint: colors.successStrong },
+  navy: { filled: true, tint: colors.navy },
+};
 
 interface ButtonProps {
   title: string;
-  onPress: () => void;
-  variant?: 'primary' | 'outline' | 'danger';
+  onPress?: () => void;
+  variant?: keyof typeof variants;
+  icon?: IconName;
   loading?: boolean;
+  disabled?: boolean;
 }
 
-export function Button({ title, onPress, variant = 'primary', loading = false }: ButtonProps) {
-  const tint = variant === 'danger' ? colors.danger : colors.primary;
-  const filled = variant === 'primary';
+export function Button({ title, onPress, variant = 'primary', icon, loading = false, disabled = false }: ButtonProps) {
+  const { filled, tint } = variants[variant];
+  const background = disabled ? colors.neutralSoft : filled ? tint : 'transparent';
+  const border = disabled ? colors.border : tint;
+  const foreground = disabled ? colors.neutralStrong : filled ? colors.surface : tint;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ busy: loading, disabled: loading }}
-      disabled={loading}
+      accessibilityState={{ busy: loading, disabled: disabled || loading }}
+      disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { borderColor: tint, backgroundColor: filled ? tint : 'transparent', opacity: pressed || loading ? 0.7 : 1 },
+        { borderColor: border, backgroundColor: background, opacity: pressed || loading ? 0.7 : 1 },
       ]}>
       {loading ? (
-        <ActivityIndicator color={filled ? colors.surface : tint} />
+        <ActivityIndicator color={foreground} />
       ) : (
-        <Text style={[styles.text, { color: filled ? colors.surface : tint }]}>{title}</Text>
+        <>
+          {icon ? <Icon name={icon} color={foreground} /> : null}
+          <Text style={[styles.text, { color: foreground }]}>{title}</Text>
+        </>
       )}
     </Pressable>
   );
@@ -33,12 +50,15 @@ export function Button({ title, onPress, variant = 'primary', loading = false }:
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: touchSize,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
     borderWidth: 1,
     borderRadius: radius,
     paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
   },
-  text: { fontSize: 16, fontWeight: '600' },
+  text: { ...typography.body, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
 });

@@ -1,27 +1,56 @@
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Meta } from '@/components/card';
+import { StatusBadge, type Tone } from '@/components/status-badge';
 import type { StudentAttemptSummary } from '@/lib/api/types';
-import { formatDateTime, formatScore } from '@/lib/format';
+import { formatScore } from '@/lib/format';
+import { colors, spacing, typography } from '@/lib/theme';
+import { attemptOutcome, type Evaluation } from './attempt-logic';
 
-/** Trạng thái và điểm của một lượt. Điểm chỉ hiện khi server cho phép (`scoreVisible`). */
+const evaluationTones: Record<Evaluation, Tone> = {
+  FAILED: 'danger',
+  PASSED: 'neutral',
+  FAIR: 'primary',
+  GOOD: 'success',
+  EXCELLENT: 'purple',
+};
+
+/** Kết quả của một lượt: đang làm, đã hủy, đang chấm, chưa công bố, hoặc điểm (chỉ khi server cho xem). */
 export function AttemptScore({ attempt }: { attempt: StudentAttemptSummary }) {
   const { t } = useTranslation();
-  const finished = attempt.status === 'SUBMITTED' || attempt.status === 'AUTO_SUBMITTED';
-  return (
-    <>
-      <Meta>
-        {t(`attemptStatus.${attempt.status}`)} · {formatDateTime(attempt.submittedAt ?? attempt.startedAt)}
-      </Meta>
-      {finished ? (
-        attempt.scoreVisible && attempt.totalScore != null ? (
-          <Meta tone="success">
-            {t('exam.score', { score: formatScore(attempt.totalScore), max: formatScore(attempt.maxScore) })}
-          </Meta>
-        ) : (
-          <Meta>{t('exam.scoreHidden')}</Meta>
-        )
-      ) : null}
-    </>
-  );
+  const outcome = attemptOutcome(attempt);
+  switch (outcome.kind) {
+    case 'IN_PROGRESS':
+      return (
+        <>
+          <StatusBadge icon="doing" tone="warning" label={t('attemptStatus.IN_PROGRESS')} />
+          <Meta>{t('exam.continueOnWeb')}</Meta>
+        </>
+      );
+    case 'CANCELLED':
+      return <StatusBadge icon="cancel" tone="neutral" label={t('attemptStatus.CANCELLED')} />;
+    case 'GRADING':
+      return <StatusBadge icon="grading" tone="neutral" label={t('exam.grading')} />;
+    case 'SCORE_HIDDEN':
+      return <Meta>{t('exam.scoreHidden')}</Meta>;
+    case 'SCORED':
+      return (
+        <View style={styles.scored}>
+          <Text style={styles.score}>
+            {outcome.maxScore == null
+              ? formatScore(outcome.totalScore)
+              : `${formatScore(outcome.totalScore)}/${formatScore(outcome.maxScore)}`}
+          </Text>
+          {outcome.evaluation ? (
+            <StatusBadge tone={evaluationTones[outcome.evaluation]} label={t(`evaluation.${outcome.evaluation}`)} />
+          ) : null}
+        </View>
+      );
+  }
 }
+
+const styles = StyleSheet.create({
+  scored: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
+  score: { ...typography.title, color: colors.text, fontVariant: ['tabular-nums'] },
+});
