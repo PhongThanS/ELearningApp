@@ -13,6 +13,8 @@ export const colors = {
   successSoft: '#dcfce7',
   warningStrong: '#c2410c',
   warningSoft: '#fef3c7',
+  /** Chữ trên câu đánh dấu xem lại. */
+  markedText: '#92400e',
   purpleStrong: '#7c3aed',
   purpleSoft: '#ede9fe',
   neutralStrong: '#475569',

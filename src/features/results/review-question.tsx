@@ -8,9 +8,10 @@ import { RichContent } from '@/components/rich-content/rich-content';
 import { useBrokenImages } from '@/components/use-broken-images';
 import type { ContentFormat, ReviewQuestion } from '@/lib/api/types';
 import { env } from '@/lib/env';
+import { contentImageUrls, isClassicTrueFalse } from '@/lib/question-logic';
 import { colors, radius, spacing, typography } from '@/lib/theme';
 import { AnswerImages } from './answer-images';
-import { contentImageUrls, fillInKey, isClassicTrueFalse, questionTexts, statementRows } from './result-logic';
+import { fillInKey, isBlankChoice, questionTexts, statementRows } from './result-logic';
 
 /** Bề rộng viền, lề, chữ A B C và khoảng cách của một lựa chọn: phần còn lại mới là của nội dung. */
 export const OPTION_CHROME = 2 * 2 + spacing.md * 2 + 24 + spacing.md;
@@ -122,7 +123,7 @@ export function QuestionBody(props: QuestionBodyProps) {
         );
       });
     }
-    return question.options.map((option, index) => {
+    const options = question.options.map((option, index) => {
       const picked = question.selectedOptions.includes(option.code);
       const correct = question.correctOptions.includes(option.code);
       const tag = picked ? (correct ? 'pickedCorrect' : 'picked') : correct ? 'answerKey' : null;
@@ -142,6 +143,12 @@ export function QuestionBody(props: QuestionBodyProps) {
         </View>
       );
     });
+    return (
+      <>
+        {options}
+        {isBlankChoice(question) ? blank : null}
+      </>
+    );
   };
 
   return (

@@ -15,16 +15,24 @@ interface BannerProps {
   tone?: keyof typeof tones;
   icon?: IconName;
   action?: { label: string; onPress: () => void };
+  /** Có thì thêm nút đóng. */
+  onClose?: () => void;
 }
 
 /** Dải thông báo trong trang, không che nội dung. */
-export function Banner({ message, tone = 'warning', icon = 'alert', action }: BannerProps) {
+export function Banner({ message, tone = 'warning', icon = 'alert', action, onClose }: BannerProps) {
+  const { t } = useTranslation();
   const { text, background } = tones[tone];
   return (
     <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: background }]}>
       <View style={styles.row}>
         <Icon name={icon} color={text} />
         <Text style={[styles.text, { color: text }]}>{message}</Text>
+        {onClose ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('images.close')} onPress={onClose} style={styles.close}>
+            <Icon name="close" color={text} />
+          </Pressable>
+        ) : null}
       </View>
       {action ? (
         <Pressable accessibilityRole="button" onPress={action.onPress} style={styles.action}>
@@ -54,4 +62,5 @@ const styles = StyleSheet.create({
   text: { ...typography.label, flex: 1 },
   action: { alignSelf: 'flex-end', minHeight: touchSize, minWidth: touchSize, justifyContent: 'center' },
   actionText: { ...typography.body, fontWeight: '700', textDecorationLine: 'underline' },
+  close: { width: touchSize, height: touchSize, alignItems: 'center', justifyContent: 'center' },
 });

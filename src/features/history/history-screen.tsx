@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AttemptScore } from '@/components/attempt-score';
+import { Button } from '@/components/button';
 import { Meta } from '@/components/card';
 import { LinkCard } from '@/components/link-card';
 import { PagedList } from '@/components/paged-list';
@@ -11,12 +12,13 @@ import { useLayout } from '@/components/use-layout';
 import type { ExamKind, StudentHistoryItem } from '@/lib/api/types';
 import { canOpenResult } from '@/lib/attempt-logic';
 import { formatDateTime } from '@/lib/format';
+import { openAttemptScreen } from '@/lib/open-attempt';
 import { openResult } from '@/lib/open-result';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 
 const keyOf = (item: StudentHistoryItem) => item.attemptId;
 
-/** Lịch sử làm bài. Lượt đã nộp mở Kết quả; lượt đang làm và đã hủy không bấm được. */
+/** Lịch sử làm bài. Lượt đã nộp mở Kết quả; lượt đề luyện đang làm thì làm tiếp được. */
 export function HistoryScreen() {
   const { t } = useTranslation();
   const { gutter } = useLayout();
@@ -53,7 +55,10 @@ export function HistoryScreen() {
                 ? t('history.submittedAt', { time: formatDateTime(item.submittedAt) })
                 : t('history.startedAt', { time: formatDateTime(item.startedAt) })}
             </Meta>
-            <AttemptScore attempt={item} />
+            <AttemptScore attempt={item} practice={kind === 'PRACTICE'} />
+            {kind === 'PRACTICE' && item.status === 'IN_PROGRESS' ? (
+              <Button title={t('exam.continue')} onPress={() => openAttemptScreen(item.attemptId)} />
+            ) : null}
           </LinkCard>
         )}
       />

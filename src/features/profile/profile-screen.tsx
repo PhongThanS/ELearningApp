@@ -13,6 +13,7 @@ export function ProfileScreen() {
   const { t } = useTranslation();
   const { gutter } = useLayout();
   const user = useSession((s) => s.user);
+  const signOut = useSession((s) => s.signOut);
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { padding: gutter }]}>
@@ -22,7 +23,7 @@ export function ProfileScreen() {
       </Card>
 
       <Button title={t('auth.changePassword')} variant="outline" onPress={() => router.push('/change-password')} />
-      <SignOutButton variant="danger" />
+      <SignOutButton variant="danger" onSignOut={signOut} />
     </ScrollView>
   );
 }

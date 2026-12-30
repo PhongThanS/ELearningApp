@@ -80,7 +80,14 @@
     "grading": "Đang chấm",
     "scoreHidden": "Chưa công bố điểm",
     "notFound": "Không tìm thấy đề thi.",
-    "backToList": "Về danh sách đề"
+    "backToList": "Về danh sách đề",
+    "start": "Bắt đầu làm bài",
+    "continue": "Tiếp tục làm bài",
+    "again": "Làm lại",
+    "take": "Làm bài",
+    "startTitle": "Bắt đầu làm bài?",
+    "startMessage": "Bài này không giới hạn thời gian.\nRời app khi đang làm sẽ được ghi lại.\nGiữ app mở tới khi thấy chữ Đã lưu.",
+    "leaveNote": "Rời app khi đang làm bài (nghe điện thoại, chuyển app) sẽ được ghi lại và giáo viên xem được. Bài không bị khóa hay trừ điểm."
   },
   "examKind": {
     "GRADED": "Đề tính điểm",
@@ -100,7 +107,7 @@
     "OVERDUE": "Quá hạn"
   },
   "examNotice": {
-    "TAKE_ON_WEB": "App chưa hỗ trợ làm bài. Hãy làm bài trên trang web.",
+    "TAKE_ON_WEB": "App chưa hỗ trợ làm đề tính điểm. Hãy làm bài trên trang web.",
     "NOT_STARTED": "Đề chưa mở.",
     "OPENS_AT": "Đề mở lúc {{time}}.",
     "NO_ATTEMPTS_LEFT": "Bạn đã dùng hết số lượt thi.",
@@ -228,9 +235,11 @@
     "autoScore": "Điểm phần tự động chấm: {{score}}/{{max}}",
     "hiddenUntil": "Đã nộp bài. Điểm sẽ được công bố lúc {{time}}.",
     "hidden": "Đã nộp bài. Điểm chưa được công bố.",
-    "inProgress": "Lượt thi này chưa nộp. Hãy làm tiếp trên trang web.",
     "notFound": "Không tìm thấy lượt thi.",
-    "back": "Quay lại"
+    "back": "Quay lại",
+    "submitted": "Đã nộp bài.",
+    "ended": "Lượt thi đã kết thúc.",
+    "lost": "Có {{count}} câu trả lời chưa kịp lưu nên không được tính."
   },
   "review": {
     "title": "Xem lại bài",
@@ -269,6 +278,96 @@
     "hint": "Gợi ý",
     "viewLarge": "Xem lớn",
     "latexError": "Có công thức chưa hiển thị được. Hãy xem câu này trên trang web."
+  },
+  "player": {
+    "loading": "Đang tải đề…",
+    "loadError": "Chưa tải được bài.",
+    "gradedOnWeb": "Đề tính điểm làm trên trang web. Hãy mở trang web để làm tiếp.",
+    "cancelled": "Lượt thi này đã bị hủy.",
+    "free": "Tự do",
+    "leave": "Rời bài làm",
+    "answeredCount": "Đã trả lời: {{answered}}/{{total}}",
+    "save": {
+      "saved": "Đã lưu",
+      "saving": "Đang lưu…",
+      "unsaved": "Chưa lưu — đang thử lại",
+      "offlineUnsaved": "Mất kết nối — đừng đóng app, còn câu chưa lưu",
+      "offlineSaved": "Mất kết nối — các câu đã làm đều đã lưu",
+      "rejected": "Chưa lưu được câu {{orders}}",
+      "refused": "Chưa lưu được, máy chủ từ chối"
+    },
+    "showQuestion": "Xem câu",
+    "reopened": "Bài được mở lại từ bản đã lưu trên máy chủ. Nếu có câu chưa kịp lưu thì câu đó không còn. Hãy kiểm tra lại các câu còn trống.",
+    "conflict": "Câu {{orders}} đã được sửa trên thiết bị khác. Đang hiện câu trả lời trên máy chủ.",
+    "openList": "Xem danh sách câu",
+    "questionOf": "Câu {{number}}/{{total}}",
+    "score": "({{score}} điểm)",
+    "mark": "Đánh dấu xem lại",
+    "multiple": "Chọn nhiều đáp án",
+    "clear": "Bỏ chọn",
+    "statementsChosen": "Đã chọn {{count}}/{{total}} ý",
+    "fillText": "Nhập câu trả lời",
+    "fillNumber": "Điền đáp án",
+    "numberValue": "Điền đáp án, đang là {{value}}",
+    "numberEmpty": "Điền đáp án, chưa điền",
+    "unfinished": "Số chưa gõ xong nên chưa được lưu",
+    "pad": {
+      "delete": "Xóa",
+      "minus": "Dấu trừ",
+      "comma": "Dấu phẩy",
+      "done": "Xong"
+    },
+    "essay": "Câu này nộp bằng ảnh. Hãy mở bài trên trang web để gửi ảnh.",
+    "essayImages": "Đã có {{count}} ảnh gửi từ web.",
+    "hint": {
+      "open": "Xem gợi ý",
+      "left": "Còn {{left}}/{{limit}} lượt gợi ý",
+      "exhausted": "Đã hết lượt gợi ý",
+      "title": "Gợi ý"
+    },
+    "listLabel": "Danh sách câu, đang ở câu {{current}}/{{total}}",
+    "list": "Danh sách câu",
+    "legend": {
+      "answered": "Đã trả lời",
+      "marked": "Đánh dấu xem lại",
+      "blank": "Chưa trả lời",
+      "troubled": "Chưa lưu được"
+    },
+    "submit": {
+      "button": "Nộp bài",
+      "title": "Nộp bài?",
+      "summary": "Bạn đã trả lời {{answered}}/{{total}} câu.",
+      "summaryMissing": "Bạn đã trả lời {{answered}}/{{total}} câu, còn {{missing}} câu bỏ trống.",
+      "marked": "Còn {{count}} câu đang đánh dấu xem lại.",
+      "unfinished": "Câu {{orders}}: số chưa gõ xong nên chưa được lưu. Nếu nộp, máy chủ dùng đáp án đã lưu trước đó của câu này, nếu có.",
+      "unsaved": "Có {{count}} câu chưa lưu lên máy chủ; app sẽ lưu trước khi nộp.",
+      "essayMissing": "Câu tự luận chưa có ảnh: {{orders}}. Muốn gửi ảnh, hãy làm trên trang web trước khi nộp.",
+      "warning": "Sau khi nộp bạn không thể sửa câu trả lời.",
+      "gradedEssay": "Phần tự luận sẽ được giáo viên chấm.",
+      "continue": "Làm tiếp",
+      "saving": "Đang lưu câu trả lời…",
+      "submitting": "Đang nộp bài…",
+      "offline": "Cần có mạng để nộp bài. Bài chưa được nộp.",
+      "notSavedTitle": "Chưa nộp: còn {{count}} câu chưa lưu",
+      "notSavedText": "Máy chủ chưa nhận được câu trả lời mới nhất của câu {{orders}}. Nếu vẫn nộp, các câu này được chấm theo bản đã lưu trước đó, hoặc tính là bỏ trống. Sau khi nộp không sửa được.",
+      "anyway": "Vẫn nộp",
+      "failed": "Chưa nộp được bài."
+    },
+    "leaveDialog": {
+      "title": "Rời bài làm?",
+      "message": "Bạn có thể vào lại bằng nút Tiếp tục làm bài.",
+      "unsaved": "Còn {{count}} câu chưa lưu. Rời bài bây giờ thì các câu này bị mất.",
+      "stay": "Ở lại",
+      "confirm": "Rời bài"
+    },
+    "overlay": {
+      "expiredTitle": "Phiên đăng nhập đã hết hạn",
+      "expiredMessage": "Đăng nhập lại để làm tiếp.",
+      "keepOpen": "Đừng đóng app: còn {{count}} câu chưa lưu.",
+      "userName": "Tên đăng nhập",
+      "passwordTitle": "Đổi mật khẩu",
+      "passwordMessage": "Bạn phải đổi mật khẩu để làm tiếp."
+    }
   },
   "images": {
     "open": "Phóng to ảnh trang {{page}}",

@@ -10,7 +10,7 @@ import { EvaluationBadge } from './evaluation-badge';
 import { StatusBadge } from './status-badge';
 
 /** Kết quả của một lượt: đang làm, đã hủy, đang chấm, chưa công bố, hoặc điểm (chỉ khi server cho xem). */
-export function AttemptScore({ attempt }: { attempt: StudentAttemptSummary }) {
+export function AttemptScore({ attempt, practice = false }: { attempt: StudentAttemptSummary; practice?: boolean }) {
   const { t } = useTranslation();
   const outcome = attemptOutcome(attempt);
   switch (outcome.kind) {
@@ -18,7 +18,8 @@ export function AttemptScore({ attempt }: { attempt: StudentAttemptSummary }) {
       return (
         <>
           <StatusBadge icon="doing" tone="warning" label={t('attemptStatus.IN_PROGRESS')} />
-          <Meta>{t('exam.continueOnWeb')}</Meta>
+          {/* Đề luyện làm tiếp được ngay trên app */}
+          {practice ? null : <Meta>{t('exam.continueOnWeb')}</Meta>}
         </>
       );
     case 'CANCELLED':

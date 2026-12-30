@@ -5,7 +5,8 @@ import type { AuthResponse, AuthUser } from '@/lib/api/types';
 import { queryClient } from '@/lib/query-client';
 import { authApi } from './api';
 
-type SessionStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
+/** reauth: hết phiên khi đang làm bài. Giữ `user`, dữ liệu và màn hình để đăng nhập lại rồi làm tiếp. */
+type SessionStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn' | 'reauth';
 
 interface SessionState {
   status: SessionStatus;
@@ -14,22 +15,39 @@ interface SessionState {
   expired: boolean;
   /** Câu báo ở màn mở app khi status = unreachable. */
   unreachableCode: 'NETWORK_ERROR' | 'RATE_LIMITED';
+  /** Đang mở một bài làm: hết phiên hay phải đổi mật khẩu thì không gỡ màn. Chỉ `attempt-session.ts` đặt. */
+  attemptOpen: boolean;
   restore: () => Promise<void>;
   signIn: (userName: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  /** Bỏ bài thay vì đăng nhập lại: từ `reauth` về màn đăng nhập. */
+  abandon: () => void;
 }
+
+/** Còn trong app (kể cả đang chờ đăng nhập lại), không phải ở màn đăng nhập. */
+export const isInApp = ({ status }: Pick<SessionState, 'status'>) => status === 'signedIn' || status === 'reauth';
+
+/** Được mở các màn chính. Phải đổi mật khẩu thì không, trừ khi đang làm bài: màn làm bài tự che đề và yêu cầu đổi. */
+export const canUseMainScreens = (state: Pick<SessionState, 'status' | 'user' | 'attemptOpen'>) =>
+  isInApp(state) && (!state.user?.mustChangePassword || state.attemptOpen);
 
 const isStudent = (user: AuthUser) => user.roles.includes('STUDENT');
 
 function apply(session: AuthResponse | null) {
   // Tài khoản không phải học viên không được vào app; backend vẫn là nơi kiểm tra quyền
   const user = session && isStudent(session.user) ? session.user : null;
-  // Dữ liệu trong bộ nhớ đệm chỉ thuộc về một tài khoản
-  if (!user || user.id !== useSession.getState().user?.id) {
+  // Dữ liệu trong bộ nhớ đệm và bài đang làm chỉ thuộc về một tài khoản
+  const sameUser = user !== null && user.id === useSession.getState().user?.id;
+  if (!sameUser) {
     queryClient.clear();
   }
-  useSession.setState({ user, status: user ? 'signedIn' : 'signedOut', expired: false });
+  useSession.setState((state) => ({
+    user,
+    status: user ? 'signedIn' : 'signedOut',
+    expired: false,
+    attemptOpen: sameUser && state.attemptOpen,
+  }));
 }
 
 /** Phiên mới do người dùng tạo hoặc kết thúc: đổi token rồi mới đổi giao diện. */
@@ -43,9 +61,14 @@ export const useSession = create<SessionState>()((set) => ({
   user: null,
   expired: false,
   unreachableCode: 'NETWORK_ERROR',
+  attemptOpen: false,
 
   /** Khi mở app: dựng lại phiên từ cookie refresh token. */
   restore: async () => {
+    // Android dựng lại giao diện giữa lúc làm bài: phiên còn trong bộ nhớ, làm mới lại thì màn làm bài bị gỡ (BUG-01)
+    if (useSession.getState().attemptOpen) {
+      return;
+    }
     set({ status: 'loading' });
     try {
       await refreshSession();
@@ -80,7 +103,15 @@ export const useSession = create<SessionState>()((set) => ({
   },
 
   changePassword: async (currentPassword, newPassword) => {
+    await settleRefresh();
     begin(await authApi.changePassword(currentPassword, newPassword));
+  },
+
+  abandon: () => {
+    if (useSession.getState().status === 'reauth') {
+      begin(null);
+      set({ expired: true });
+    }
   },
 }));
 
@@ -89,6 +120,10 @@ setSessionHandlers({
   sessionChanged: (session) => {
     if (session && !isStudent(session.user)) {
       begin(null);
+      return;
+    }
+    if (!session && useSession.getState().attemptOpen) {
+      useSession.setState({ status: 'reauth' });
       return;
     }
     // Mở app mà cookie đã hết thì không tính là hết phiên: lúc đó chưa đăng nhập

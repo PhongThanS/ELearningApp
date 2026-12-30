@@ -1,3 +1,4 @@
+import { fakeAppState } from '@/test/app-state';
 import { deferredReply, fail, fakeServer, type FakeReply, ok } from '@/test/fake-server';
 
 import { ApiError, isNetworkError, refreshSession, request, setSessionHandlers, settleRefresh, startSession } from './client';
@@ -142,6 +143,39 @@ describe('phiên đổi trong lúc chờ refresh', () => {
     expect(await result).toMatchObject({ status: 401 });
     expect(fakeServer.count(REFRESH)).toBe(0);
     expect(await currentToken()).toBe('Bearer other');
+  });
+});
+
+it('401 của request gửi đi không kèm token: không refresh, vì server từ chối refresh thì xóa cookie vừa tạo (K3)', async () => {
+  startSession(null);
+  refreshReply = () => ok(session('new'));
+  expect(await call()).toMatchObject({ status: 401 });
+  expect(fakeServer.count(REFRESH)).toBe(0);
+});
+
+describe('gặp 401 khi app ở nền', () => {
+  it('đợi quay lại app mới refresh, rồi gửi lại request', async () => {
+    const app = fakeAppState();
+    app.set('background');
+    refreshReply = () => ok(session('new'));
+    const result = request<string>({ url: '/student/exams' });
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(fakeServer.count(REFRESH)).toBe(0);
+    app.set('active');
+    expect(await result).toBe('data');
+    expect(fakeServer.count(REFRESH)).toBe(1);
+    expect(app.listenerCount()).toBe(0);
+  });
+
+  it('phiên đã đổi trong lúc đợi thì không refresh', async () => {
+    const app = fakeAppState();
+    app.set('background');
+    const result = caught(request({ url: '/student/exams' }));
+    await jest.advanceTimersByTimeAsync(1000);
+    startSession('other');
+    app.set('active');
+    expect(await result).toMatchObject({ status: 401 });
+    expect(fakeServer.count(REFRESH)).toBe(0);
   });
 });
 

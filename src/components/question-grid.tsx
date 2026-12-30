@@ -20,43 +20,87 @@ const looks: Record<QuestionStatus, { icon?: IconName; mark?: string; background
   ESSAY: { mark: 'TL', background: colors.purpleSoft, tint: colors.purpleStrong },
 };
 
+/** Một ô ở danh sách câu lúc đang làm bài. */
+export interface WorkingItem {
+  order: number;
+  answered: boolean;
+  marked: boolean;
+  /** Chưa lưu được lên máy chủ. */
+  troubled: boolean;
+}
+
+interface Look {
+  background: string;
+  tint: string;
+  /** Mỗi trạng thái một icon hoặc chữ; trùng nhiều trạng thái thì hiện đủ. */
+  icons?: IconName[];
+  mark?: string;
+  label: string;
+}
+
 /** Số trong ô chỉ phóng tối đa 130% để ô không vỡ. */
 const MAX_FONT_SCALE = 1.3;
 const STRIP_CELL = 56;
 
 function Cell({
-  item,
+  order,
+  look,
   current,
   width,
   onPress,
 }: {
-  item: GridItem;
+  order: number;
+  look: Look;
   current: boolean;
   width: number;
   onPress: () => void;
 }) {
-  const { t } = useTranslation();
-  const { icon, mark, background, tint } = looks[item.status];
+  const { icons, mark, background, tint, label } = look;
   const foreground = current ? colors.surface : tint;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: current }}
-      accessibilityLabel={t('review.cellLabel', { number: item.order, status: t(`review.status.${item.status}`) })}
+      accessibilityLabel={label}
       onPress={onPress}
       style={[styles.cell, { width, backgroundColor: current ? colors.navy : background }]}>
       <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.number, current && styles.currentNumber]}>
-        {item.order}
+        {order}
       </Text>
-      {icon ? (
-        <Icon name={icon} size={16} color={foreground} />
+      {icons?.length ? (
+        <View style={styles.icons}>
+          {icons.map((icon) => (
+            <Icon key={icon} name={icon} size={16} color={foreground} />
+          ))}
+        </View>
       ) : (
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.mark, { color: foreground }]}>
-          {mark}
+          {mark ?? ' '}
         </Text>
       )}
     </Pressable>
   );
+}
+
+function useReviewLook() {
+  const { t } = useTranslation();
+  return ({ order, status }: GridItem): Look => {
+    const { icon, mark, background, tint } = looks[status];
+    return {
+      background,
+      tint,
+      icons: icon ? [icon] : undefined,
+      mark,
+      label: t('review.cellLabel', { number: order, status: t(`review.status.${status}`) }),
+    };
+  };
+}
+
+/** 5 cột (3 khi cỡ chữ rất lớn, 8 từ 600). */
+function useCellWidth(width: number) {
+  const window = useWindowDimensions();
+  const columns = window.width >= wideWidth ? 8 : window.fontScale >= 1.6 ? 3 : 5;
+  return Math.floor((width - spacing.sm * (columns - 1)) / columns);
 }
 
 /** Bảng số câu ở màn Kết quả: 5 cột (3 khi cỡ chữ rất lớn, 8 từ 600), `width` là bề rộng có thể dùng. */
@@ -70,15 +114,21 @@ export function QuestionGrid({
   onSelect: (order: number) => void;
 }) {
   const { t } = useTranslation();
-  const window = useWindowDimensions();
-  const columns = window.width >= wideWidth ? 8 : window.fontScale >= 1.6 ? 3 : 5;
-  const cell = Math.floor((width - spacing.sm * (columns - 1)) / columns);
+  const look = useReviewLook();
+  const cell = useCellWidth(width);
   const statuses = (Object.keys(looks) as QuestionStatus[]).filter((status) => items.some((item) => item.status === status));
   return (
     <View style={styles.block}>
       <View style={styles.grid}>
         {items.map((item) => (
-          <Cell key={item.order} item={item} current={false} width={cell} onPress={() => onSelect(item.order)} />
+          <Cell
+            key={item.order}
+            order={item.order}
+            look={look(item)}
+            current={false}
+            width={cell}
+            onPress={() => onSelect(item.order)}
+          />
         ))}
       </View>
       <View style={styles.legend}>
@@ -106,6 +156,7 @@ export function QuestionStrip({
   current: number;
   onSelect: (order: number) => void;
 }) {
+  const look = useReviewLook();
   const scroll = useRef<ScrollViewInstance>(null);
   const index = items.findIndex((item) => item.order === current);
   // Câu đang xem nằm cách mép trái hai ô
@@ -125,13 +176,75 @@ export function QuestionStrip({
       {items.map((item) => (
         <Cell
           key={item.order}
-          item={item}
+          order={item.order}
+          look={look(item)}
           current={item.order === current}
           width={STRIP_CELL}
           onPress={() => onSelect(item.order)}
         />
       ))}
     </ScrollView>
+  );
+}
+
+/** Danh sách câu lúc đang làm: đánh dấu xem lại lấy màu trước đã trả lời; icon thì hiện đủ. */
+export function WorkingGrid({
+  items,
+  current,
+  width,
+  onSelect,
+}: {
+  items: WorkingItem[];
+  current: number;
+  width: number;
+  onSelect: (order: number) => void;
+}) {
+  const { t } = useTranslation();
+  const cell = useCellWidth(width);
+  const look = ({ order, answered, marked, troubled }: WorkingItem): Look => {
+    const flags: [boolean, IconName, string][] = [
+      [marked, 'flag', t('player.legend.marked')],
+      [answered, 'check', t('player.legend.answered')],
+      [troubled, 'alert', t('player.legend.troubled')],
+    ];
+    const shown = flags.filter(([on]) => on);
+    const states = [answered ? null : t('player.legend.blank'), ...shown.map(([, , text]) => text)].filter(Boolean);
+    return {
+      background: marked ? colors.warningSoft : answered ? colors.successSoft : colors.surface,
+      tint: marked ? colors.markedText : answered ? colors.successStrong : colors.muted,
+      icons: shown.map(([, icon]) => icon),
+      label: t('review.cellLabel', { number: order, status: states.join(', ').toLocaleLowerCase('vi') }),
+    };
+  };
+  const legend: [IconName | null, string, string][] = [
+    ['check', colors.successStrong, t('player.legend.answered')],
+    ['flag', colors.markedText, t('player.legend.marked')],
+    [null, colors.muted, t('player.legend.blank')],
+    ['alert', colors.dangerStrong, t('player.legend.troubled')],
+  ];
+  return (
+    <View style={styles.block}>
+      <View style={styles.grid}>
+        {items.map((item) => (
+          <Cell
+            key={item.order}
+            order={item.order}
+            look={look(item)}
+            current={item.order === current}
+            width={cell}
+            onPress={() => onSelect(item.order)}
+          />
+        ))}
+      </View>
+      <View style={styles.legend}>
+        {legend.map(([icon, tint, text]) => (
+          <View key={text} style={styles.legendItem}>
+            {icon ? <Icon name={icon} size={16} color={tint} /> : <View style={styles.blankSwatch} />}
+            <Text style={styles.legendText}>{text}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -149,7 +262,9 @@ const styles = StyleSheet.create({
   },
   number: { ...typography.body, color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
   currentNumber: { color: colors.surface },
+  icons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   mark: { ...typography.caption, fontWeight: '700' },
+  blankSwatch: { width: 16, height: 16, borderRadius: 4, borderWidth: 1, borderColor: colors.borderStrong },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   legendText: { ...typography.label, color: colors.muted },

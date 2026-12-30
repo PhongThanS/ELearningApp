@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type AssignedState, assignedState, dueDisplay, isUntimed } from '@/lib/exam-logic';
+import { type AssignedState, assignedState, type CardAction, cardActions, dueDisplay, isUntimed } from '@/lib/exam-logic';
 import type { StudentExamItem } from '@/lib/api/types';
 import { formatDateTime, formatScore } from '@/lib/format';
+import { openAttemptScreen } from '@/lib/open-attempt';
 import { openResult } from '@/lib/open-result';
 import { colors, spacing, touchSize, typography } from '@/lib/theme';
 import { Button } from './button';
@@ -19,13 +20,39 @@ const badges: Record<AssignedState, { icon: IconName; tone: Tone }> = {
   DONE: { icon: 'check', tone: 'success' },
 };
 
-/** Thẻ đề ở danh sách. Đã nộp thì mở kết quả; app chưa làm bài được nên còn lại chỉ có nút "Xem đề". */
+/** Thẻ đề ở danh sách. Đề luyện vào làm được; đề tính điểm chỉ xem đề hoặc kết quả. */
 export function ExamCard({ exam, onOpen }: { exam: StudentExamItem; onOpen: (examId: string) => void }) {
   const { t } = useTranslation();
   const state = assignedState(exam);
   const overdue = state === 'OVERDUE';
   const open = () => onOpen(exam.examId);
-  const resultId = state === 'DONE' ? exam.latestAttemptId : null;
+  const button = (action: CardAction) => {
+    switch (action.kind) {
+      case 'EXPIRED':
+        return <Button key={action.kind} title={t('exam.expired')} disabled />;
+      case 'CONTINUE':
+        return (
+          <Button key={action.kind} title={t('exam.continue')} onPress={() => openAttemptScreen(action.attemptId)} />
+        );
+      case 'RESULT':
+        return (
+          <Button key={action.kind} title={t('result.view')} variant="outline" onPress={() => openResult(action.attemptId)} />
+        );
+      case 'TAKE':
+        return <Button key={action.kind} title={t('exam.take')} onPress={open} />;
+      case 'AGAIN':
+        return <Button key={action.kind} title={t('exam.again')} onPress={open} />;
+      case 'VIEW':
+        return (
+          <Button
+            key={action.kind}
+            title={t('exam.view')}
+            variant={state === 'DOING' || state === 'TODO' ? 'primary' : 'outline'}
+            onPress={open}
+          />
+        );
+    }
+  };
 
   const due = dueDisplay(exam);
   const dueValue =
@@ -77,13 +104,13 @@ export function ExamCard({ exam, onOpen }: { exam: StudentExamItem; onOpen: (exa
         </Meta>
       ) : null}
 
-      {overdue ? (
-        <Button title={t('exam.expired')} disabled />
-      ) : resultId ? (
-        <Button title={t('result.view')} variant="outline" onPress={() => openResult(resultId)} />
-      ) : (
-        <Button title={t('exam.view')} variant={state === 'DOING' || state === 'TODO' ? 'primary' : 'outline'} onPress={open} />
-      )}
+      <View style={styles.actions}>
+        {cardActions(exam).map((action) => (
+          <View key={action.kind} style={styles.action}>
+            {button(action)}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -98,4 +125,7 @@ const styles = StyleSheet.create({
   due: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dueText: { ...typography.label, flexShrink: 1 },
   strong: { fontWeight: '700' },
+  // Cỡ chữ lớn: hai nút tự xuống hai dòng
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  action: { flexGrow: 1, flexBasis: 140 },
 });

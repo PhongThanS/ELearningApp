@@ -5,8 +5,8 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { BrokenImage } from '@/components/broken-image';
 import type { AnswerImage } from '@/lib/api/types';
 import { env } from '@/lib/env';
+import { absoluteUrl } from '@/lib/question-logic';
 import { colors, radius, spacing } from '@/lib/theme';
-import { absoluteUrl } from './result-logic';
 
 interface AnswerImagesProps {
   images: AnswerImage[];

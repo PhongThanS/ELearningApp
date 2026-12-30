@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { StaleBanner } from '@/components/banner';
+import { Banner, StaleBanner } from '@/components/banner';
 import { Button } from '@/components/button';
 import { Card, Meta } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { QuestionGrid } from '@/components/question-grid';
 import { StatusBadge } from '@/components/status-badge';
 import { useLayout } from '@/components/use-layout';
+import { useStudentExam } from '@/features/exams/queries';
 import type { StudentResult } from '@/lib/api/types';
 import { formatDateTime, formatDuration, formatScore } from '@/lib/format';
 import { colors, maxWidth, radiusPill, spacing, typography } from '@/lib/theme';
@@ -18,13 +19,16 @@ import { ResultGate } from './result-gate';
 import { forcedReason, questionStatus, type ResultView, resultView, reviewQuestions } from './result-logic';
 
 export function ResultScreen() {
-  const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
+  // notice, lost: màn làm bài truyền sang khi lượt vừa kết thúc
+  const { attemptId, notice, lost } = useLocalSearchParams<{ attemptId: string; notice?: string; lost?: string }>();
   const query = useResult(attemptId);
   return (
     <ResultGate query={query}>
       {(result) => (
         <ResultContent
           result={result}
+          notice={notice}
+          lost={Number(lost) || 0}
           refreshing={query.isRefetching}
           staleError={query.isError && !query.isFetching ? query.error : null}
           onRefresh={() => void query.refetch()}
@@ -34,13 +38,33 @@ export function ResultScreen() {
   );
 }
 
+/** "Làm lại" chỉ hiện với đề luyện còn mở; API kết quả không trả loại đề nên hỏi chi tiết đề. Lỗi thì không có nút. */
+function AgainButton({ examId }: { examId: string }) {
+  const { t } = useTranslation();
+  const { data } = useStudentExam(examId);
+  if (data?.kind !== 'PRACTICE' || data.availability !== 'AVAILABLE') {
+    return null;
+  }
+  return (
+    <Button
+      title={t('exam.again')}
+      variant="outline"
+      onPress={() => router.push({ pathname: '/exams/[examId]', params: { examId } })}
+    />
+  );
+}
+
 function ResultContent({
   result,
+  notice,
+  lost,
   refreshing,
   staleError,
   onRefresh,
 }: {
   result: StudentResult;
+  notice: string | undefined;
+  lost: number;
   refreshing: boolean;
   staleError: unknown;
   onRefresh: () => void;
@@ -71,6 +95,9 @@ function ResultContent({
         contentContainerStyle={[styles.content, { padding: gutter }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         {staleError ? <StaleBanner error={staleError} onRetry={onRefresh} /> : null}
+        {notice === 'submitted' ? <StatusBadge icon="check" tone="success" label={t('result.submitted')} /> : null}
+        {notice === 'ended' ? <StatusBadge icon="alert" tone="warning" label={t('result.ended')} /> : null}
+        {lost > 0 ? <Banner message={t('result.lost', { count: lost })} /> : null}
 
         <Text accessibilityRole="header" style={styles.name}>
           {result.examName}
@@ -101,6 +128,7 @@ function ResultContent({
               : t('result.reviewLater')}
           </Meta>
         ) : null}
+        <AgainButton examId={result.examId} />
       </ScrollView>
     </SafeAreaView>
   );

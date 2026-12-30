@@ -2,7 +2,7 @@ import { deferredReply, fail, fakeServer, type FakeReply, ok } from '@/test/fake
 
 import { refreshSession, request } from '@/lib/api/client';
 import { queryClient } from '@/lib/query-client';
-import { useSession } from './session-store';
+import { canUseMainScreens, isInApp, useSession } from './session-store';
 
 jest.mock('@/lib/env', () => ({ env: { apiBaseUrl: 'http://test.local/api' } }));
 
@@ -132,4 +132,78 @@ it('mở app bị giới hạn tần suất thì báo đúng lý do, lỗi khác
   await restoring;
   jest.useRealTimers();
   expect(state()).toMatchObject({ status: 'unreachable', unreachableCode: 'NETWORK_ERROR' });
+});
+
+it('đổi mật khẩu đúng lúc phiên đang làm mới: chờ lượt làm mới dừng rồi mới gửi, phiên mới không bị ghi đè (K4)', async () => {
+  await signInAs('a');
+  const pending = deferredReply();
+  replies['/auth/refresh'] = pending.promise;
+  const refreshing = refreshSession().catch((error: unknown) => error);
+  replies['/auth/change-password'] = ok({ ...session('a'), accessToken: 'token-moi' });
+  const changing = state().changePassword('x', 'y');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(fakeServer.count('/auth/change-password')).toBe(0);
+  pending.resolve(ok(session('a')));
+  await changing;
+  expect(await refreshing).toMatchObject({ code: 'SESSION_CHANGED' });
+  await request({ url: '/probe' });
+  expect(fakeServer.last('/probe')?.headers.get('Authorization')).toBe('Bearer token-moi');
+});
+
+describe('đang mở một bài làm', () => {
+  const access = () => [isInApp(state()), canUseMainScreens(state())];
+  const expire = async () => {
+    replies['/auth/refresh'] = fail(401, 'TOKEN_INVALID');
+    await refreshSession();
+  };
+
+  beforeEach(async () => {
+    await signInAs('a');
+    useSession.setState({ attemptOpen: true });
+    queryClient.setQueryData(['x'], 1);
+  });
+  afterEach(() => state().signOut());
+
+  it('hết phiên: giữ màn, người dùng và dữ liệu; đăng nhập lại đúng tài khoản thì làm tiếp', async () => {
+    await expire();
+    expect(state()).toMatchObject({ status: 'reauth', user: { id: 'a' }, attemptOpen: true });
+    expect(access()).toEqual([true, true]);
+    await signInAs('a');
+    expect(state()).toMatchObject({ status: 'signedIn', attemptOpen: true });
+    expect(queryClient.getQueryData(['x'])).toBe(1);
+  });
+
+  it('sai mật khẩu khi đăng nhập lại: vẫn chờ, không mất bài', async () => {
+    await expire();
+    replies['/auth/login'] = fail(401, 'INVALID_CREDENTIALS');
+    await expect(state().signIn('a', 'sai')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect(state()).toMatchObject({ status: 'reauth', attemptOpen: true });
+  });
+
+  it('người khác đăng nhập: xóa dữ liệu, không giữ bài', async () => {
+    await expire();
+    await signInAs('b');
+    expect(state()).toMatchObject({ status: 'signedIn', user: { id: 'b' }, attemptOpen: false });
+    expect(queryClient.getQueryData(['x'])).toBeUndefined();
+  });
+
+  it('bỏ bài: về màn đăng nhập, xóa dữ liệu', async () => {
+    await expire();
+    state().abandon();
+    expect(state()).toMatchObject({ status: 'signedOut', user: null, attemptOpen: false, expired: true });
+    expect(queryClient.getQueryData(['x'])).toBeUndefined();
+  });
+
+  it('phải đổi mật khẩu: giữ màn khi có bài, không có bài thì như cũ', async () => {
+    replies['/student/exams'] = fail(403, 'PASSWORD_CHANGE_REQUIRED');
+    await request({ url: '/student/exams' }).catch(() => undefined);
+    expect(access()).toEqual([true, true]);
+    useSession.setState({ attemptOpen: false });
+    expect(access()).toEqual([true, false]);
+  });
+
+  it('đăng xuất: xóa hết', async () => {
+    await state().signOut();
+    expect(state()).toMatchObject({ status: 'signedOut', user: null, attemptOpen: false, expired: false });
+  });
 });

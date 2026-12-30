@@ -40,9 +40,16 @@ export const ok = (data: unknown): FakeReply => ({
   data: { success: true, data, message: null, errors: [], traceId: null },
 });
 
-export const fail = (status: number, code: string): FakeReply => ({
+/** `fields`: server chỉ ra từng chỗ sai, ví dụ `answers[1].selectedOptions`. */
+export const fail = (status: number, code: string, fields: (string | null)[] = [null]): FakeReply => ({
   status,
-  data: { success: false, data: null, message: code, errors: [{ field: null, code, message: code }], traceId: null },
+  data: {
+    success: false,
+    data: null,
+    message: code,
+    errors: fields.map((field) => ({ field, code, message: code })),
+    traceId: null,
+  },
 });
 
 /** Phản hồi do test quyết định lúc nào trả về. */

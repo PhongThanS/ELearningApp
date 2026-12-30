@@ -28,6 +28,11 @@ const symbols = {
   excused: { ios: 'envelope', android: 'mail', web: 'mail' },
   offline: { ios: 'wifi.slash', android: 'cloud_off', web: 'cloud_off' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
+  saved: { ios: 'checkmark.icloud', android: 'cloud_done', web: 'cloud_done' },
+  saving: { ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' },
+  flag: { ios: 'flag', android: 'flag', web: 'flag' },
+  grid: { ios: 'square.grid.3x3', android: 'grid_view', web: 'grid_view' },
+  backspace: { ios: 'delete.left', android: 'backspace', web: 'backspace' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof symbols;

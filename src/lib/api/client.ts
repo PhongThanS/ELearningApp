@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import { AppState } from 'react-native';
 
 import { env } from '@/lib/env';
 import type { ApiEnvelope, ApiErrorItem, AuthResponse } from './types';
@@ -7,7 +8,7 @@ import type { ApiEnvelope, ApiErrorItem, AuthResponse } from './types';
  * Một instance Axios duy nhất:
  * - access token chỉ giữ trong bộ nhớ (D-15);
  * - refresh token là cookie HttpOnly do lớp mạng của hệ điều hành giữ, JavaScript không đọc;
- * - gặp 401 thì refresh rồi gửi lại một lần, các request song song dùng chung promise;
+ * - gặp 401 thì refresh rồi gửi lại một lần, các request song song dùng chung promise; app ở nền thì đợi quay lại;
  * - chỉ khi server trả 401 / 403 cho lệnh refresh mới hết phiên; mất mạng, 5xx, 429 thì giữ phiên.
  */
 
@@ -82,8 +83,15 @@ client.interceptors.response.use(undefined, async (error: unknown) => {
   if (config && config._sessionId !== sessionId) {
     throw apiError;
   }
-  if (apiError.status === 401 && config && !config._retried && !NO_REFRESH_URLS.includes(config.url ?? '')) {
+  // Gửi đi khi không có token (đang chờ đăng nhập lại) thì refresh cũng vô ích, mà refresh bị từ chối còn xóa cookie:
+  // về sau lệnh đăng nhập lại là mất phiên vừa tạo
+  const canRefresh = config?.headers.has('Authorization') && !config._retried && !NO_REFRESH_URLS.includes(config.url ?? '');
+  if (apiError.status === 401 && config && canRefresh) {
     config._retried = true;
+    await foreground();
+    if (config._sessionId !== sessionId) {
+      throw apiError;
+    }
     // Lỗi tạm thời khi refresh sẽ ném ra ngoài: giữ phiên, không đăng xuất
     if (await refreshSession()) {
       return client.request(config);
@@ -94,6 +102,24 @@ client.interceptors.response.use(undefined, async (error: unknown) => {
   }
   throw apiError;
 });
+
+/**
+ * Đợi app quay lại màn hình. Hệ điều hành có thể dừng app giữa lúc refresh: token đã xoay vòng ở server mà app không
+ * nhận được, quá 30 giây là mất phiên (D-24).
+ */
+function foreground(): Promise<void> {
+  if (AppState.currentState !== 'background') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        subscription.remove();
+        resolve();
+      }
+    });
+  });
+}
 
 /** Trả null khi server từ chối phiên; ném lỗi khi không biết kết quả (mất mạng, lỗi server) hoặc phiên đã đổi. */
 export function refreshSession(): Promise<AuthResponse | null> {
@@ -155,8 +181,8 @@ function assertSameSession(startedSessionId: number) {
 }
 
 /**
- * Gọi trước khi đăng nhập / đăng xuất: bỏ kết quả của lượt refresh đang chạy và không cho nó thử lại, rồi chờ nó dừng,
- * để cookie nó nhận về không ghi đè cookie của thao tác sau.
+ * Gọi trước khi đăng nhập / đăng xuất / đổi mật khẩu: bỏ kết quả của lượt refresh đang chạy và không cho nó thử lại,
+ * rồi chờ nó dừng, để cookie nó nhận về không ghi đè cookie của thao tác sau.
  */
 export async function settleRefresh() {
   sessionId++;

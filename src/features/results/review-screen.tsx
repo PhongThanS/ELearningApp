@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Banner, StaleBanner } from '@/components/banner';
@@ -9,6 +9,8 @@ import { Button } from '@/components/button';
 import { Meta } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { ImageViewer } from '@/components/image-viewer';
+import { LargeView } from '@/components/large-view';
+import { needsLargeView } from '@/components/large-view-logic';
 import { QuestionStrip, type QuestionStatus } from '@/components/question-grid';
 import { maxCharsFor } from '@/components/rich-content/rich-content';
 import { StateView } from '@/components/state-view';
@@ -19,7 +21,7 @@ import { formatDuration, formatScore } from '@/lib/format';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 import { useResult } from './queries';
 import { ResultGate } from './result-gate';
-import { isSlow, needsLargeView, questionStatus, reviewQuestions } from './result-logic';
+import { isSlow, questionStatus, reviewQuestions } from './result-logic';
 import { OPTION_CHROME, QuestionBody } from './review-question';
 
 export function ReviewScreen() {
@@ -86,8 +88,6 @@ function Pager({
   const index = Math.max(0, questions.findIndex((item) => item.order === order));
   const question = questions[index];
   const width = Math.min(window.width, maxWidth.reading) - gutter * 2;
-  // Lớp "Xem lớn" rộng hơn màn hình, cuộn được hai chiều
-  const largeWidth = Math.max(window.width * 2.5, 900);
 
   // Cố định theo câu, để RichContent không dựng lại công thức khi không cần
   const onLatexError = useCallback(
@@ -185,22 +185,9 @@ function Pager({
         </View>
       </SafeAreaView>
 
-      <Modal visible={zoomed} animationType="fade" onRequestClose={() => setZoomed(false)}>
-        <SafeAreaView style={styles.screen}>
-          {zoomed ? (
-            <ScrollView>
-              <ScrollView horizontal>
-                <View style={[styles.large, { width: largeWidth }]}>{body(largeWidth - spacing.lg * 2)}</View>
-              </ScrollView>
-            </ScrollView>
-          ) : null}
-          <View style={styles.close}>
-            <Button title={t('images.close')} onPress={() => setZoomed(false)} />
-          </View>
-          {/* Đang ở lớp phủ thì ảnh mở bên trong nó (iOS không mở được hai Modal ngang hàng) */}
-          {zoomed ? viewer : null}
-        </SafeAreaView>
-      </Modal>
+      <LargeView visible={zoomed} onClose={() => setZoomed(false)} overlay={viewer}>
+        {body}
+      </LargeView>
       {zoomed ? null : viewer}
     </View>
   );
@@ -223,6 +210,4 @@ const styles = StyleSheet.create({
   },
   barItem: { flex: 1 },
   position: { ...typography.body, color: colors.text, fontVariant: ['tabular-nums'] },
-  large: { padding: spacing.lg },
-  close: { padding: spacing.lg },
 });

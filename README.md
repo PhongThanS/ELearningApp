@@ -4,8 +4,8 @@ App di động cho học sinh của hệ thống ELearning. Cấu trúc thư m�
 
 ## Đã có
 
-Đăng nhập, đổi mật khẩu (kể cả bắt buộc đổi); bốn tab: Đề thi (được giao, đề luyện, lọc và tìm), Lịch sử thi, Thông tin (điểm tháng, top 3, điểm danh, điểm theo đề), Tài khoản; chi tiết đề và các lượt đã làm; Lớp của tôi, chi tiết lớp, điểm theo chuyên đề; kết quả một lượt thi và xem lại từng câu (khi server cho phép).
-Chưa có: làm bài thi, video, phòng luyện.
+Đăng nhập, đổi mật khẩu (kể cả bắt buộc đổi); bốn tab: Đề thi (được giao, đề luyện, lọc và tìm), Lịch sử thi, Thông tin (điểm tháng, top 3, điểm danh, điểm theo đề), Tài khoản; chi tiết đề và các lượt đã làm; Lớp của tôi, chi tiết lớp, điểm theo chuyên đề; kết quả một lượt thi và xem lại từng câu (khi server cho phép); làm đề luyện (sáu loại câu, gợi ý, nộp bài), màn hình luôn sáng khi đang làm.
+Chưa có: làm đề tính điểm (làm trên web), gửi ảnh câu tự luận, video, phòng luyện.
 
 ## Chạy thử trên điện thoại
 
@@ -71,12 +71,18 @@ Lần đầu EAS hỏi tạo project và khóa ký (keystore): chọn đồng ý
 ```text
 src/
   app/          route (Expo Router), chỉ gọi lại màn hình trong features
-  features/     auth, classes, exams, history, info, profile, results
+  features/     attempts, auth, classes, exams, history, info, profile, results
   components/   UI dùng chung; rich-content/ vẽ nội dung đề (Markdown, công thức, bảng, ảnh)
   lib/          api, i18n, định dạng, màu, quy tắc trạng thái đề và lượt thi
   test/         công cụ dùng trong test
   translations/ vi.json
 ```
+
+## Làm bài
+
+**D-108. App học sinh không giữ bản tạm câu trả lời trong máy** (người dùng chọn; khác D-18 chỉ áp cho web). Câu chưa gửi chỉ nằm trong bộ nhớ, gắn với tài khoản và lượt thi; xóa khi nộp, rời bài, đăng xuất hoặc người khác đăng nhập. Hết phiên hay phải đổi mật khẩu giữa bài thì giữ bài, đăng nhập lại rồi gửi tiếp. App bị đóng khi còn câu chưa gửi thì mất câu đó, nên app lưu sau 0,5 giây, gửi ngay khi rời app và không ghi "Đã lưu" khi server chưa xác nhận. Nộp bài theo D-98.
+
+Quyết định này chưa có trong `ELearning/docs/`; khi đưa sang thì kiểm lại số D-108 còn trống.
 
 ## Đăng nhập
 

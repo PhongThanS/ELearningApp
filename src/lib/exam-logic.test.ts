@@ -3,8 +3,10 @@ import { i18n } from '@/lib/i18n';
 
 import {
   assignedState,
+  cardActions,
   countAssigned,
   dueDisplay,
+  examAction,
   examNotice,
   filterAssigned,
   hasUnlimitedAttempts,
@@ -149,4 +151,45 @@ it('còn dưới 1 phút thì ghi "chưa tới 1 phút", không ghi "khoảng 0 
   expect(count).toBe(0);
   expect(i18n.t('exam.shortTime', { time: 'T', count: count! })).toBe('Đề đóng lúc T, bạn chỉ còn chưa tới 1 phút.');
   expect(i18n.t('exam.shortTime', { time: 'T', count: 5 })).toBe('Đề đóng lúc T, bạn chỉ còn khoảng 5 phút.');
+});
+
+describe('lối vào làm bài (G4-01)', () => {
+  const practice = (over: Partial<StudentExamItem> = {}) => exam({ kind: 'PRACTICE', durationMinutes: 0, ...over });
+
+  it('chi tiết đề: chỉ đề luyện bắt đầu, làm tiếp, làm lại được', () => {
+    expect(examAction(practice())).toEqual({ kind: 'START', again: false });
+    expect(examAction(practice({ usedAttempts: 2 }))).toEqual({ kind: 'START', again: true });
+    expect(examAction(practice({ availability: 'IN_PROGRESS', inProgressAttemptId: 'a' }))).toEqual({
+      kind: 'CONTINUE',
+      attemptId: 'a',
+    });
+    expect(examAction(practice({ availability: 'CLOSED' }))).toEqual({ kind: 'NOTICE', notice: 'NOT_OPEN' });
+    expect(examAction(practice({ availability: 'NOT_STARTED' }))).toEqual({ kind: 'NOTICE', notice: 'NOT_STARTED' });
+  });
+
+  it.each([{}, { usedAttempts: 1 }, { inProgressAttemptId: 'a', availability: 'IN_PROGRESS' as const }])(
+    'đề tính điểm %j không có nút bắt đầu hay làm tiếp ở đâu cả',
+    (over) => {
+      expect(examAction(exam(over)).kind).toBe('NOTICE');
+      const kinds = cardActions(exam(over)).map((action) => action.kind);
+      expect(kinds.filter((kind) => kind === 'TAKE' || kind === 'AGAIN' || kind === 'CONTINUE')).toEqual([]);
+    },
+  );
+
+  it('thẻ đề: làm bài, tiếp tục, xem kết quả kèm làm lại', () => {
+    expect(cardActions(practice())).toEqual([{ kind: 'TAKE' }]);
+    expect(cardActions(practice({ usedAttempts: 1, inProgressAttemptId: 'a', availability: 'IN_PROGRESS' }))).toEqual([
+      { kind: 'CONTINUE', attemptId: 'a' },
+    ]);
+    expect(cardActions(practice({ usedAttempts: 1, latestAttemptId: 'x' }))).toEqual([
+      { kind: 'RESULT', attemptId: 'x' },
+      { kind: 'AGAIN' },
+    ]);
+    expect(cardActions(practice({ usedAttempts: 1, latestAttemptId: 'x', availability: 'CLOSED' }))).toEqual([
+      { kind: 'RESULT', attemptId: 'x' },
+    ]);
+    expect(cardActions(overdue)).toEqual([{ kind: 'EXPIRED' }]);
+    expect(cardActions(upcoming)).toEqual([{ kind: 'VIEW' }]);
+    expect(cardActions(todo)).toEqual([{ kind: 'VIEW' }]);
+  });
 });

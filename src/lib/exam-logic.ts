@@ -82,7 +82,7 @@ export function hasUnlimitedAttempts(exam: Pick<StudentExamBase, 'kind'>): boole
   return exam.kind === 'PRACTICE';
 }
 
-/** Câu ở đáy chi tiết đề. TAKE_ON_WEB: làm được hoặc đang làm dở, nhưng app chưa có màn làm bài. */
+/** Câu ở đáy chi tiết đề. TAKE_ON_WEB: đề tính điểm làm được hoặc đang làm dở; app chỉ làm đề luyện. */
 export type ExamNotice = 'TAKE_ON_WEB' | 'NOT_STARTED' | 'NO_ATTEMPTS_LEFT' | 'NOT_OPEN';
 
 export function examNotice(exam: Pick<StudentExamBase, 'availability' | 'inProgressAttemptId'>): ExamNotice {
@@ -97,6 +97,45 @@ export function examNotice(exam: Pick<StudentExamBase, 'availability' | 'inProgr
     default:
       return 'TAKE_ON_WEB';
   }
+}
+
+/**
+ * Đáy chi tiết đề. Chỉ đề luyện mới bắt đầu hoặc làm tiếp được trên app: server tạo lượt thi ngay khi nhận lệnh bắt đầu,
+ * nên đề tính điểm không bao giờ được trả START hay CONTINUE.
+ */
+export type ExamAction =
+  | { kind: 'CONTINUE'; attemptId: string }
+  | { kind: 'START'; again: boolean }
+  | { kind: 'NOTICE'; notice: ExamNotice };
+
+export function examAction(
+  exam: Pick<StudentExamBase, 'kind' | 'availability' | 'inProgressAttemptId' | 'usedAttempts'>,
+): ExamAction {
+  if (exam.kind === 'PRACTICE') {
+    if (exam.inProgressAttemptId) return { kind: 'CONTINUE', attemptId: exam.inProgressAttemptId };
+    if (exam.availability === 'AVAILABLE') return { kind: 'START', again: exam.usedAttempts > 0 };
+  }
+  return { kind: 'NOTICE', notice: examNotice(exam) };
+}
+
+/**
+ * Nút trên thẻ đề. TAKE và AGAIN mở chi tiết đề (chỉ màn đó gọi bắt đầu); CONTINUE vào thẳng bài.
+ */
+export type CardAction =
+  | { kind: 'EXPIRED' | 'VIEW' | 'TAKE' | 'AGAIN' }
+  | { kind: 'CONTINUE' | 'RESULT'; attemptId: string };
+
+export function cardActions(exam: StudentExamItem): CardAction[] {
+  const state = assignedState(exam);
+  const practice = exam.kind === 'PRACTICE';
+  if (state === 'OVERDUE') return [{ kind: 'EXPIRED' }];
+  if (practice && exam.inProgressAttemptId) return [{ kind: 'CONTINUE', attemptId: exam.inProgressAttemptId }];
+  const open = practice && exam.availability === 'AVAILABLE';
+  if (state === 'DONE' && exam.latestAttemptId) {
+    const result: CardAction = { kind: 'RESULT', attemptId: exam.latestAttemptId };
+    return open ? [result, { kind: 'AGAIN' }] : [result];
+  }
+  return [{ kind: open && state === 'TODO' ? 'TAKE' : 'VIEW' }];
 }
 
 /**

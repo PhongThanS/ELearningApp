@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -26,14 +26,20 @@ export function ResultGate({
   children: (result: StudentResult) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const back = { label: t('result.back'), onPress: goBack };
   // Lượt của người khác hoặc không còn, hoặc chưa nộp: bỏ cả dữ liệu đã tải trước đó
   const state = query.error ? resultErrorState(toApiError(query.error)) : null;
   if (state === 'NOT_FOUND') {
     return <StateView message={t('result.notFound')} action={back} />;
   }
+  // Chưa nộp thì về màn làm bài (đề tính điểm: màn đó chỉ báo làm trên web). Đang tải lại thì lỗi này có thể đã cũ
   if (state === 'IN_PROGRESS') {
-    return <StateView icon="doing" message={t('result.inProgress')} action={back} />;
+    return query.isFetching ? (
+      <StateView loading />
+    ) : (
+      <Redirect href={{ pathname: '/attempts/[attemptId]', params: { attemptId } }} />
+    );
   }
   if (query.isPending) {
     return <StateView loading />;

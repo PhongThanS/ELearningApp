@@ -243,3 +243,85 @@ export interface StudentResult {
   autoScore?: number | null;
   autoMaxScore?: number | null;
 }
+
+/** Câu trả lời server đang giữ; `clientSeq` lớn hơn là bản mới hơn (D-18). */
+export interface AnswerState {
+  selectedOptions: string[];
+  answerText: string | null;
+  isMarkedForReview: boolean;
+  clientSeq: number;
+}
+
+/** Một câu khi đang làm bài: server không trả đáp án, đúng / sai hay lời giải. */
+export interface AttemptQuestion {
+  id: string;
+  order: number;
+  content: string;
+  contentFormat: ContentFormat;
+  type: QuestionType;
+  answerDataType: AnswerDataType | null;
+  /** Điểm tối đa của câu, không phải điểm đạt được. */
+  score: number;
+  options: PlayerOption[];
+  answer: AnswerState;
+  /** Số ô gợi ý của câu điền số; null = mặc định. */
+  expectedLength: number | null;
+  /** Nội dung gợi ý: server chỉ gửi khi học sinh đã mở gợi ý của câu này (D-63). */
+  theoryBasis?: string | null;
+  /** Câu có gợi ý nhưng chưa mở. */
+  hintAvailable: boolean;
+  timeSpentSeconds: number | null;
+  /** Ảnh bài làm của câu tự luận. */
+  images: AnswerImage[] | null;
+}
+
+export interface Attempt {
+  attemptId: string;
+  examId: string;
+  examName: string;
+  kind: ExamKind;
+  status: AttemptStatus;
+  /** Chỉ lệnh bắt đầu trả true (lượt đang làm dở); GET lượt thi luôn trả false. */
+  resumed: boolean;
+  serverTime: string;
+  questions: AttemptQuestion[];
+  media: Record<string, string> | null;
+  /** null = không giới hạn số câu được mở gợi ý. */
+  hintLimit: number | null;
+  hintsUsed: number;
+}
+
+export interface SaveAnswerItem {
+  questionId: string;
+  clientSeq: number;
+  selectedOptions: string[];
+  answerText: string;
+  isMarkedForReview: boolean;
+}
+
+export interface SaveAnswersResponse {
+  serverTime: string;
+  /** `clientSeq` server đang giữ; lớn hơn số đã gửi nghĩa là câu đã được sửa ở nơi khác. */
+  answers: { questionId: string; applied: boolean; clientSeq: number }[];
+}
+
+export interface Hint {
+  theoryBasis: string;
+  hintsUsed: number;
+  hintLimit: number | null;
+  media: Record<string, string>;
+}
+
+/** Hai sự kiện app ghi nhận; server còn nhận các sự kiện riêng của trình duyệt. */
+export type AttemptEventType = 'VISIBILITY_HIDDEN' | 'VISIBILITY_VISIBLE';
+
+export interface AttemptEvent {
+  type: AttemptEventType;
+  clientTime: string;
+}
+
+/** Tổng số giây cộng dồn; server chỉ nhận khi tăng. */
+export interface QuestionTime {
+  questionId: string;
+  seconds: number;
+}

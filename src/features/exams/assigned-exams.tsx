@@ -12,6 +12,7 @@ import { StateView } from '@/components/state-view';
 import { useLayout } from '@/components/use-layout';
 import { colors, maxWidth, spacing, touchSize, typography } from '@/lib/theme';
 import { type AssignedFilter, assignedState, countAssigned, filterAssigned } from '@/lib/exam-logic';
+import { openAttemptScreen } from '@/lib/open-attempt';
 import type { useAssignedExams } from './queries';
 import { SearchBox } from './search-box';
 
@@ -44,7 +45,11 @@ export function AssignedExams({ query, onOpen }: AssignedExamsProps) {
             {t('exam.doing')}
           </Text>
           <Text style={styles.doingName}>{doing[0].name}</Text>
-          <Button title={t('exam.view')} onPress={() => onOpen(doing[0].examId)} />
+          {doing[0].kind === 'PRACTICE' && doing[0].inProgressAttemptId ? (
+            <Button title={t('exam.continue')} onPress={() => openAttemptScreen(doing[0].inProgressAttemptId!)} />
+          ) : (
+            <Button title={t('exam.view')} onPress={() => onOpen(doing[0].examId)} />
+          )}
           {doing.length > 1 ? (
             <Pressable
               accessibilityRole="button"

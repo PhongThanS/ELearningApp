@@ -12,6 +12,8 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel: string;
   destructive?: boolean;
+  /** Nút nên bấm là nút hủy (ví dụ "Ở lại"): đổi độ nhấn của hai nút. */
+  preferCancel?: boolean;
   /** Đang gọi API: khóa cả hai nút và không cho đóng. */
   loading?: boolean;
   onConfirm: () => void;
@@ -20,6 +22,7 @@ interface ConfirmDialogProps {
 
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const { visible, title, message, error, confirmLabel, cancelLabel, destructive, loading, onConfirm, onCancel } = props;
+  const { preferCancel = false } = props;
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={loading ? () => {} : onCancel}>
       <View style={styles.backdrop}>
@@ -32,12 +35,12 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.actions}>
               <View style={styles.action}>
-                <Button title={cancelLabel} variant="outline" disabled={loading} onPress={onCancel} />
+                <Button title={cancelLabel} variant={preferCancel ? 'primary' : 'outline'} disabled={loading} onPress={onCancel} />
               </View>
               <View style={styles.action}>
                 <Button
                   title={confirmLabel}
-                  variant={destructive ? 'danger' : 'primary'}
+                  variant={destructive ? 'danger' : preferCancel ? 'outline' : 'primary'}
                   loading={loading}
                   onPress={onConfirm}
                 />
