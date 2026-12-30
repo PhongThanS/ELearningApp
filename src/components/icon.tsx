@@ -22,6 +22,11 @@ const symbols = {
   calendar: { ios: 'calendar', android: 'calendar_today', web: 'calendar_today' },
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  previous: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  expand: { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' },
+  people: { ios: 'person.2', android: 'group', web: 'group' },
+  online: { ios: 'laptopcomputer', android: 'computer', web: 'computer' },
+  excused: { ios: 'envelope', android: 'mail', web: 'mail' },
   offline: { ios: 'wifi.slash', android: 'cloud_off', web: 'cloud_off' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
 } satisfies Record<string, SymbolViewProps['name']>;

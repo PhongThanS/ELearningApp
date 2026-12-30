@@ -2,7 +2,7 @@ import { InfiniteQueryObserver, QueryClient } from '@tanstack/react-query';
 
 import { fakeServer, ok } from '@/test/fake-server';
 
-import { loadAllPages, pagedQueryOptions } from './paging';
+import { loadAllPages, pagedErrors, pagedQueryOptions } from './paging';
 import type { Paged } from './types';
 
 jest.mock('@/lib/env', () => ({ env: { apiBaseUrl: 'http://test.local/api' } }));
@@ -80,5 +80,33 @@ describe('pagedQueryOptions', () => {
     const recovered = await list.fetchNextPage();
     expect(recovered.isError).toBe(false);
     expect(recovered.data?.pages.flatMap((p) => p.items)).toEqual(['dòng 1', 'dòng 2']);
+  });
+
+  it('làm mới lỗi khi còn trang sau: báo cả ở đầu và cuối danh sách', async () => {
+    let online = true;
+    fakeServer.use((config) => (online ? ok(paged(['a'], config.params.page, 2)) : 'network'));
+    const list = observe(newClient());
+    await list.refetch();
+    online = false;
+    await list.refetch();
+    const failed = list.getCurrentResult();
+    expect(failed.hasNextPage).toBe(true);
+    const { refreshError, moreError } = pagedErrors(failed);
+    expect(refreshError).toBeTruthy();
+    expect(moreError).toBeTruthy();
+  });
+
+  it('đã hết trang thì làm mới lỗi chỉ báo ở đầu; chưa có dữ liệu thì không báo ở đây', async () => {
+    let online = true;
+    fakeServer.use(() => (online ? ok(paged(['a'], 1, 1)) : 'network'));
+    const list = observe(newClient());
+    await list.refetch();
+    online = false;
+    await list.refetch();
+    expect(pagedErrors(list.getCurrentResult())).toMatchObject({ refreshError: expect.anything(), moreError: null });
+
+    const first = observe(newClient());
+    await first.refetch();
+    expect(pagedErrors(first.getCurrentResult())).toEqual({ refreshError: null, moreError: null });
   });
 });

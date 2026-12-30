@@ -4,9 +4,9 @@ import { ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card, Meta } from '@/components/card';
+import { SignOutButton } from '@/components/sign-out-button';
 import { useLayout } from '@/components/use-layout';
 import { useSession } from '@/features/auth/session-store';
-import { SignOutButton } from '@/features/auth/sign-out-button';
 import { maxWidth, spacing } from '@/lib/theme';
 
 export function ProfileScreen() {

@@ -1,20 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Meta } from '@/components/card';
-import { StatusBadge, type Tone } from '@/components/status-badge';
+import { attemptOutcome } from '@/features/exams/attempt-logic';
 import type { StudentAttemptSummary } from '@/lib/api/types';
 import { formatScore } from '@/lib/format';
 import { colors, spacing, typography } from '@/lib/theme';
-import { attemptOutcome, type Evaluation } from './attempt-logic';
-
-const evaluationTones: Record<Evaluation, Tone> = {
-  FAILED: 'danger',
-  PASSED: 'neutral',
-  FAIR: 'primary',
-  GOOD: 'success',
-  EXCELLENT: 'purple',
-};
+import { Meta } from './card';
+import { EvaluationBadge } from './evaluation-badge';
+import { StatusBadge } from './status-badge';
 
 /** Kết quả của một lượt: đang làm, đã hủy, đang chấm, chưa công bố, hoặc điểm (chỉ khi server cho xem). */
 export function AttemptScore({ attempt }: { attempt: StudentAttemptSummary }) {
@@ -42,9 +35,7 @@ export function AttemptScore({ attempt }: { attempt: StudentAttemptSummary }) {
               ? formatScore(outcome.totalScore)
               : `${formatScore(outcome.totalScore)}/${formatScore(outcome.maxScore)}`}
           </Text>
-          {outcome.evaluation ? (
-            <StatusBadge tone={evaluationTones[outcome.evaluation]} label={t(`evaluation.${outcome.evaluation}`)} />
-          ) : null}
+          {outcome.evaluation ? <EvaluationBadge evaluation={outcome.evaluation} /> : null}
         </View>
       );
   }

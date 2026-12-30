@@ -31,6 +31,7 @@ function RootNavigator() {
   const status = useSession((s) => s.status);
   const mustChangePassword = useSession((s) => s.user?.mustChangePassword ?? false);
   const restore = useSession((s) => s.restore);
+  const unreachableCode = useSession((s) => s.unreachableCode);
   const orientation = useScreenOrientation();
 
   useEffect(() => {
@@ -44,7 +45,7 @@ function RootNavigator() {
     return <StateView loading />;
   }
   if (status === 'unreachable') {
-    return <StateView error={new ApiError(0, 'NETWORK_ERROR', 'NETWORK_ERROR')} onRetry={() => void restore()} />;
+    return <StateView error={new ApiError(0, unreachableCode, unreachableCode)} onRetry={() => void restore()} />;
   }
 
   const signedIn = status === 'signedIn';
@@ -53,6 +54,9 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn && !mustChangePassword}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="exams/[examId]" options={{ title: i18n.t('exam.detail') }} />
+        <Stack.Screen name="classes/index" options={{ title: i18n.t('classes.title') }} />
+        <Stack.Screen name="classes/[classId]" options={{ title: i18n.t('classes.detail') }} />
+        <Stack.Screen name="category-scores" options={{ title: i18n.t('categoryScores.title') }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="change-password" options={{ title: i18n.t('auth.changePassword') }} />

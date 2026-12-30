@@ -106,6 +106,9 @@ export interface StudentHistoryItem extends StudentAttemptSummary {
   examId: string;
   examCode: string;
   examName: string;
+  /** Số câu đúng / tổng số câu: chỉ có khi được xem điểm. */
+  correctCount: number | null;
+  totalQuestion: number | null;
 }
 
 export interface MyClassroom {
@@ -113,4 +116,56 @@ export interface MyClassroom {
   code: string;
   name: string;
   schoolYear: string | null;
+  /** yyyy-MM-dd */
+  startDate: string | null;
+  endDate: string | null;
+  description: string | null;
+  studentCount: number;
+  examCount: number;
+  joinedAt: string;
+}
+
+/** Điểm tháng của mình và top 3 lớp; điểm và hạng ở trang Thông tin chỉ lấy từ đây. */
+export interface StudentMonthSummary {
+  monthScore: number | null;
+  finalScore: number | null;
+  assessmentAverage: number | null;
+  homeworkAverage: number | null;
+  rank: number | null;
+  studentCount: number;
+  top: { rank: number; fullName: string; monthScore: number }[];
+}
+
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ONLINE' | 'EXCUSED' | 'UNEXCUSED';
+export type HomeworkStatus = 'EXCELLENT' | 'DONE' | 'PARTIAL' | 'MISSING';
+
+/** Một buổi học của lớp; các trường điểm danh là null khi giáo viên chưa ghi. */
+export interface AttendanceHistoryItem {
+  /** yyyy-MM-dd */
+  sessionDate: string;
+  topic: string | null;
+  status: AttendanceStatus | null;
+  homeworkStatus: HomeworkStatus | null;
+  homeworkScore: number | null;
+  assessmentScore: number | null;
+  note: string | null;
+}
+
+/**
+ * Điểm danh một tháng của chính mình. API còn trả điểm trung bình, hạng theo BTVN (khác hạng ở điểm tháng) và thông tin
+ * liên hệ phụ huynh: app không khai báo, không dùng.
+ */
+export interface AttendanceStudentHistory {
+  items: AttendanceHistoryItem[];
+}
+
+/** Điểm gộp theo chuyên đề; phần trăm, server chỉ tính các đề được xem điểm. */
+export interface StudentCategoryScore {
+  /** null = đề chưa gắn chuyên đề. */
+  categoryId: string | null;
+  categoryName: string | null;
+  parentName: string | null;
+  examCount: number;
+  averagePercentage: number;
+  bestPercentage: number;
 }

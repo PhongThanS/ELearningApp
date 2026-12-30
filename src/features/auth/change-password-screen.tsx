@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/button';
+import { SignOutButton } from '@/components/sign-out-button';
 import { TextField } from '@/components/text-field';
 import { errorMessage } from '@/lib/i18n';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 import { useSession } from './session-store';
-import { SignOutButton } from './sign-out-button';
 
 export function ChangePasswordScreen() {
   const { t } = useTranslation();

@@ -2,10 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/button';
-import { ConfirmDialog } from '@/components/confirm-dialog';
+import { useSession } from '@/features/auth/session-store';
 import { errorMessage } from '@/lib/i18n';
-import { useSession } from './session-store';
+import { Button } from './button';
+import { ConfirmDialog } from './confirm-dialog';
 
 /** Nút đăng xuất có hỏi lại. Server chưa thu hồi được phiên thì báo lỗi ngay trong hộp. */
 export function SignOutButton({ variant }: { variant: 'danger' | 'outline' }) {

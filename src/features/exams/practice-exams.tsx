@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ExamCard } from '@/components/exam-card';
 import { PagedList } from '@/components/paged-list';
 import type { StudentExamItem } from '@/lib/api/types';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
-import { ExamCard } from './exam-card';
 import { SearchBox } from './search-box';
 
 const keyOf = (exam: StudentExamItem) => exam.examId;

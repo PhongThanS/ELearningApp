@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/button';
-import { cardStyle, Meta } from '@/components/card';
-import { Icon, type IconName } from '@/components/icon';
-import { StatusBadge, type Tone } from '@/components/status-badge';
+import { type AssignedState, assignedState, dueDisplay, isUntimed } from '@/features/exams/exam-logic';
 import type { StudentExamItem } from '@/lib/api/types';
 import { formatDateTime, formatScore } from '@/lib/format';
 import { colors, spacing, touchSize, typography } from '@/lib/theme';
-import { type AssignedState, assignedState, dueDisplay, isUntimed } from './exam-logic';
+import { Button } from './button';
+import { cardStyle, Meta } from './card';
+import { Icon, type IconName } from './icon';
+import { StatusBadge, type Tone } from './status-badge';
 
 const badges: Record<AssignedState, { icon: IconName; tone: Tone }> = {
   DOING: { icon: 'doing', tone: 'warning' },

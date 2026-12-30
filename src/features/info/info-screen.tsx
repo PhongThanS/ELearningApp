@@ -1,57 +1,106 @@
-import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Banner, StaleBanner } from '@/components/banner';
-import { Card, Meta } from '@/components/card';
-import { SkeletonCards } from '@/components/skeleton-cards';
 import { StateView } from '@/components/state-view';
 import { useLayout } from '@/components/use-layout';
-import { request } from '@/lib/api/client';
+import { useMyClassrooms } from '@/features/classes/queries';
 import type { MyClassroom } from '@/lib/api/types';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
+import { ClassSelector } from './class-selector';
+import { LinkRow } from './link-row';
+import { MonthSelector } from './month-selector';
+import { MonthSummaryView } from './month-summary-view';
+import { recentMonths, selectClassroom, vnMonth } from './portal-logic';
+import { useAttendanceHistory, useMonthHistory, useMonthSummary } from './queries';
+import { QueryBlock } from './query-block';
+import { ScoreTable } from './score-table';
+import { StudyDiary } from './study-diary';
 
-/** Tab Thông tin. Điểm tháng và điểm danh sẽ làm ở giai đoạn sau; hiện chỉ có lớp đang học. */
+/** Tab Thông tin: điểm tháng, điểm danh, điểm theo đề. Mỗi khối tải và báo lỗi riêng. */
 export function InfoScreen() {
   const { t } = useTranslation();
   const { gutter } = useLayout();
-  const classes = useQuery({
-    queryKey: ['/student/classes'],
-    queryFn: ({ signal }) => request<MyClassroom[]>({ url: '/student/classes', signal }),
-  });
-  const retry = () => void classes.refetch();
+  const months = recentMonths(vnMonth());
+  const [month, setMonth] = useState(months[0]);
+  const [pickedClass, setPickedClass] = useState<string | null>(null);
+
+  const classes = useMyClassrooms();
+  const selected = classes.data ? selectClassroom(classes.data, pickedClass) : undefined;
+  const classId = selected?.id ?? '';
+  const summary = useMonthSummary(classId, month);
+  const attendance = useAttendanceHistory(classId, month);
+  const history = useMonthHistory(month);
+
+  // refetch() chạy cả truy vấn đang tắt, nên chỉ gọi khối theo lớp khi đã có lớp
+  const refresh = () => {
+    void classes.refetch();
+    void history.refetch();
+    if (classId) {
+      void summary.refetch();
+      void attendance.refetch();
+    }
+  };
+  const refreshing =
+    classes.isRefetching || history.isRefetching || summary.isRefetching || attendance.isRefetching;
+
+  const openClasses = (items: MyClassroom[]) =>
+    // Một lớp thì vào thẳng chi tiết
+    items.length === 1
+      ? router.push({ pathname: '/classes/[classId]', params: { classId: items[0].id } })
+      : router.push('/classes');
+
+  const heading = (title: string) => (
+    <Text accessibilityRole="header" style={styles.heading}>
+      {title}
+    </Text>
+  );
 
   return (
     <ScrollView
       contentContainerStyle={[styles.content, { padding: gutter }]}
-      refreshControl={<RefreshControl refreshing={classes.isRefetching} onRefresh={retry} />}>
-      <Banner tone="neutral" message={t('info.onWeb')} />
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
+      <MonthSelector months={months} value={month} onChange={setMonth} />
 
-      <Text accessibilityRole="header" style={styles.heading}>
-        {t('info.classes')}
-      </Text>
-      {classes.data && classes.isError && !classes.isFetching ? <StaleBanner onRetry={retry} /> : null}
-      {classes.isPending ? (
-        <SkeletonCards count={2} />
-      ) : !classes.data ? (
-        <StateView error={classes.error} onRetry={retry} />
-      ) : classes.data.length === 0 ? (
-        <StateView message={t('info.noClass')} />
-      ) : (
-        <View style={styles.list}>
-          {classes.data.map((item) => (
-            <Card key={item.id} title={item.name}>
-              <Meta>{[item.code, item.schoolYear].filter(Boolean).join(' · ')}</Meta>
-            </Card>
-          ))}
-        </View>
-      )}
+      <QueryBlock query={classes}>
+        {(items) =>
+          !selected ? (
+            <View>
+              <StateView message={t('info.noClass')} />
+            </View>
+          ) : (
+            <>
+              <ClassSelector classes={items} selected={selected} onSelect={setPickedClass} />
+              <QueryBlock query={summary}>{(data) => <MonthSummaryView summary={data} />}</QueryBlock>
+              {heading(t('info.diary'))}
+              <QueryBlock query={attendance} skeleton={2}>
+                {/* Đổi lớp hoặc tháng thì nhật ký thu gọn lại */}
+                {(data) => <StudyDiary key={`${classId}-${month}`} items={data.items} />}
+              </QueryBlock>
+            </>
+          )
+        }
+      </QueryBlock>
+
+      {heading(t('info.scoreTable'))}
+      <QueryBlock query={history} skeleton={2}>
+        {(items) => <ScoreTable items={items} month={month} />}
+      </QueryBlock>
+
+      <LinkRow title={t('categoryScores.title')} onPress={() => router.push('/category-scores')} />
+      {classes.data && selected ? (
+        <LinkRow
+          title={t('classes.title')}
+          detail={classes.data.length === 1 ? selected.code : t('info.classCount', { count: classes.data.length })}
+          onPress={() => openClasses(classes.data)}
+        />
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, width: '100%', maxWidth: maxWidth.reading, alignSelf: 'center', gap: spacing.md },
+  content: { width: '100%', maxWidth: maxWidth.reading, alignSelf: 'center', gap: spacing.md },
   heading: { ...typography.title, color: colors.text },
-  list: { gap: spacing.md },
 });

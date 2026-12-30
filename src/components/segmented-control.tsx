@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    gap: spacing.xs,
+    gap: spacing.sm,
     padding: spacing.xs,
     borderRadius: radius,
     backgroundColor: colors.neutralSoft,

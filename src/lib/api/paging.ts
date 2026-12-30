@@ -20,12 +20,39 @@ export function pagedQueryOptions<T>(url: string, filters: PageFilters = {}) {
   });
 }
 
+interface PagedState<E> {
+  data: unknown;
+  error: E;
+  isError: boolean;
+  isFetching: boolean;
+  isFetchNextPageError: boolean;
+  hasNextPage: boolean;
+}
+
+/** Danh sách đã có dữ liệu mà bị lỗi thì báo ở đâu: dải trên đầu (làm mới) và / hoặc "Thử lại" ở cuối. */
+export function pagedErrors<E>(state: PagedState<E>) {
+  const failed = Boolean(state.data) && state.isError && !state.isFetching;
+  return {
+    refreshError: failed && !state.isFetchNextPageError ? state.error : null,
+    // Đang lỗi thì không tự tải thêm: còn trang sau mà không báo ở cuối thì người dùng tưởng đã hết
+    moreError: failed && (state.isFetchNextPageError || state.hasNextPage) ? state.error : null,
+  };
+}
+
 /** Danh sách phân trang phía server. Mỗi bộ lọc có dữ liệu riêng; lỗi ở trang sau không làm mất các dòng đã tải. */
 export function usePagedQuery<T>(url: string, filters: PageFilters | undefined, keyOf: (item: T) => string) {
   const query = useInfiniteQuery(pagedQueryOptions<T>(url, filters));
   const { data } = query;
   const items = useMemo(() => uniqueBy(data?.pages.flatMap((page) => page.items) ?? [], keyOf), [data, keyOf]);
-  const failed = query.isError && !query.isFetching;
+  // Đọc từng trường: TanStack Query chỉ vẽ lại khi trường đã đọc thay đổi
+  const { refreshError, moreError } = pagedErrors({
+    data,
+    error: query.error,
+    isError: query.isError,
+    isFetching: query.isFetching,
+    isFetchNextPageError: query.isFetchNextPageError,
+    hasNextPage: query.hasNextPage,
+  });
 
   return {
     items,
@@ -34,9 +61,9 @@ export function usePagedQuery<T>(url: string, filters: PageFilters | undefined, 
     /** Lỗi khi chưa có dữ liệu nào: hiện lỗi thay cho cả danh sách. */
     loadError: data ? null : query.error,
     /** Có dữ liệu nhưng lần làm mới gần nhất lỗi: dữ liệu có thể đã cũ. */
-    refreshError: data && failed && !query.isFetchNextPageError ? query.error : null,
-    /** Tải trang tiếp theo bị lỗi: hiện ở cuối danh sách. */
-    moreError: data && failed && query.isFetchNextPageError ? query.error : null,
+    refreshError,
+    /** Còn dòng chưa tải được: hiện ở cuối danh sách. */
+    moreError,
     isLoadingMore: query.isFetchingNextPage,
     isRefreshing: query.isRefetching,
     refresh: () => void query.refetch(),

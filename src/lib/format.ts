@@ -5,6 +5,15 @@ export function formatDateTime(value: string): string {
   return `${two(shifted.getUTCDate())}/${two(shifted.getUTCMonth() + 1)}/${shifted.getUTCFullYear()} ${two(shifted.getUTCHours())}:${two(shifted.getUTCMinutes())}`;
 }
 
+/** Ngày (dd/MM/yyyy) theo giờ Việt Nam của một thời điểm. */
+export const formatDate = (value: string) => formatDateTime(value).slice(0, 10);
+
+/** Ngày không có giờ (yyyy-MM-dd) thành dd/MM/yyyy, không đổi múi giờ. */
+export function formatDateOnly(value: string): string {
+  const [year, month, day] = value.split('-');
+  return `${day}/${month}/${year}`;
+}
+
 /** Điểm tối đa 2 chữ số thập phân, dấu phẩy. Chỉ để hiển thị, app không tính điểm. */
 export function formatScore(value: number | null): string {
   return value == null ? '—' : String(Number(value.toFixed(2))).replace('.', ',');

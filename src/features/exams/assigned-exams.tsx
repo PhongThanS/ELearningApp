@@ -5,12 +5,12 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { StaleBanner } from '@/components/banner';
 import { Button } from '@/components/button';
 import { cardStyle, Meta } from '@/components/card';
+import { ExamCard } from '@/components/exam-card';
 import { FilterChips } from '@/components/filter-chips';
 import { SkeletonCards } from '@/components/skeleton-cards';
 import { StateView } from '@/components/state-view';
 import { useLayout } from '@/components/use-layout';
 import { colors, maxWidth, spacing, touchSize, typography } from '@/lib/theme';
-import { ExamCard } from './exam-card';
 import { type AssignedFilter, assignedState, countAssigned, filterAssigned } from './exam-logic';
 import type { useAssignedExams } from './queries';
 import { SearchBox } from './search-box';

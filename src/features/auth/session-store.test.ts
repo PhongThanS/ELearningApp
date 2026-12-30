@@ -117,3 +117,20 @@ describe('mở app', () => {
     expect(state().status).toBe('unreachable');
   });
 });
+
+it('mở app bị giới hạn tần suất thì báo đúng lý do, lỗi khác vẫn báo mất kết nối', async () => {
+  useSession.setState({ status: 'loading' });
+  replies['/auth/refresh'] = fail(429, 'RATE_LIMITED');
+  await state().restore();
+  expect(state()).toMatchObject({ status: 'unreachable', unreachableCode: 'RATE_LIMITED' });
+  expect(fakeServer.count('/auth/refresh')).toBe(1);
+
+  replies['/auth/refresh'] = 'network';
+  jest.useFakeTimers();
+  const restoring = state().restore();
+  await jest.advanceTimersByTimeAsync(10_000);
+  await restoring;
+  jest.useRealTimers();
+  expect(state()).toMatchObject({ status: 'unreachable', unreachableCode: 'NETWORK_ERROR' });
+});
+

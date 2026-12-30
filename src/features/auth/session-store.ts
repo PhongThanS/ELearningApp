@@ -12,6 +12,8 @@ interface SessionState {
   user: AuthUser | null;
   /** Đang dùng app thì server từ chối phiên: màn đăng nhập nói rõ là phiên đã hết hạn. */
   expired: boolean;
+  /** Câu báo ở màn mở app khi status = unreachable. */
+  unreachableCode: 'NETWORK_ERROR' | 'RATE_LIMITED';
   restore: () => Promise<void>;
   signIn: (userName: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -40,14 +42,16 @@ export const useSession = create<SessionState>()((set) => ({
   status: 'loading',
   user: null,
   expired: false,
+  unreachableCode: 'NETWORK_ERROR',
 
   /** Khi mở app: dựng lại phiên từ cookie refresh token. */
   restore: async () => {
     set({ status: 'loading' });
     try {
       await refreshSession();
-    } catch {
-      set((state) => (state.status === 'loading' ? { status: 'unreachable' } : state));
+    } catch (error) {
+      const unreachableCode = toApiError(error).status === 429 ? 'RATE_LIMITED' : 'NETWORK_ERROR';
+      set((state) => (state.status === 'loading' ? { status: 'unreachable', unreachableCode } : state));
     }
   },
 

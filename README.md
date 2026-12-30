@@ -4,8 +4,8 @@ App di động cho học sinh của hệ thống ELearning. Cấu trúc thư m�
 
 ## Đã có
 
-Đăng nhập, đổi mật khẩu (kể cả bắt buộc đổi); bốn tab: Đề thi (được giao, đề luyện, lọc và tìm), Lịch sử thi, Thông tin (lớp đang học), Tài khoản; chi tiết đề và các lượt đã làm.
-Chưa có: làm bài thi, kết quả và xem lại bài, điểm tháng, điểm danh, chi tiết lớp, video, phòng luyện.
+Đăng nhập, đổi mật khẩu (kể cả bắt buộc đổi); bốn tab: Đề thi (được giao, đề luyện, lọc và tìm), Lịch sử thi, Thông tin (điểm tháng, top 3, điểm danh, điểm theo đề), Tài khoản; chi tiết đề và các lượt đã làm; Lớp của tôi, chi tiết lớp, điểm theo chuyên đề.
+Chưa có: làm bài thi, kết quả và xem lại bài, video, phòng luyện.
 
 ## Chạy thử trên điện thoại
 
@@ -63,7 +63,7 @@ Lần đầu EAS hỏi tạo project và khóa ký (keystore): chọn đồng ý
 ```text
 src/
   app/          route (Expo Router), chỉ gọi lại màn hình trong features
-  features/     auth, exams, history, info, profile
+  features/     auth, classes, exams, history, info, profile
   components/   UI dùng chung
   lib/          api, i18n, định dạng, màu
   test/         công cụ dùng trong test

@@ -1,4 +1,5 @@
 import type { StudentExamItem } from '@/lib/api/types';
+import { i18n } from '@/lib/i18n';
 
 import {
   assignedState,
@@ -13,6 +14,8 @@ import {
   shortTimeMinutes,
   sortAssigned,
 } from './exam-logic';
+
+jest.mock('@/lib/env', () => ({ env: { apiBaseUrl: 'http://test.local/api' } }));
 
 const exam = (over: Partial<StudentExamItem>): StudentExamItem => ({
   examId: 'e',
@@ -139,3 +142,12 @@ describe('chi tiết đề', () => {
     expect(minutes({ endAt: in20, availability: 'IN_PROGRESS' })).toBeNull();
   });
 });
+
+it('còn dưới 1 phút thì ghi "chưa tới 1 phút", không ghi "khoảng 0 phút"', () => {
+  const closing = exam({ endAt: '2026-12-20T00:00:30Z' });
+  const count = shortTimeMinutes(closing, now);
+  expect(count).toBe(0);
+  expect(i18n.t('exam.shortTime', { time: 'T', count: count! })).toBe('Đề đóng lúc T, bạn chỉ còn chưa tới 1 phút.');
+  expect(i18n.t('exam.shortTime', { time: 'T', count: 5 })).toBe('Đề đóng lúc T, bạn chỉ còn khoảng 5 phút.');
+});
+

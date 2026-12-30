@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AttemptScore } from '@/components/attempt-score';
 import { Banner, StaleBanner } from '@/components/banner';
 import { Card, Meta } from '@/components/card';
 import { StateView } from '@/components/state-view';
@@ -13,7 +14,6 @@ import { toApiError } from '@/lib/api/client';
 import type { ExamAvailability, StudentExamDetail } from '@/lib/api/types';
 import { formatDateTime, formatScore } from '@/lib/format';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
-import { AttemptScore } from './attempt-score';
 import { examNotice, hasUnlimitedAttempts, isUntimed, shortTimeMinutes } from './exam-logic';
 import { useStudentExam } from './queries';
 

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AttemptScore } from '@/components/attempt-score';
 import { cardStyle, Meta } from '@/components/card';
 import { PagedList } from '@/components/paged-list';
 import { SegmentedControl } from '@/components/segmented-control';
 import { useLayout } from '@/components/use-layout';
-import { AttemptScore } from '@/features/exams/attempt-score';
 import type { ExamKind, StudentHistoryItem } from '@/lib/api/types';
 import { formatDateTime } from '@/lib/format';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';

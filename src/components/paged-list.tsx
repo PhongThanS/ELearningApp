@@ -20,13 +20,19 @@ interface PagedListProps<T> {
   header?: ReactElement | null;
   /** Câu và nút khi không có dòng nào. */
   empty: { message: string; action?: { label: string; onPress: () => void } };
+  /** Tải lại thêm dữ liệu ngoài danh sách (phần đầu) khi kéo để làm mới. */
+  onRefresh?: () => void;
 }
 
 /** Danh sách phân trang phía server, tải thêm khi cuộn tới cuối, kéo xuống để làm mới. */
-export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty }: PagedListProps<T>) {
+export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty, onRefresh }: PagedListProps<T>) {
   const { t } = useTranslation();
   const { columns, gutter } = useLayout();
   const list = usePagedQuery<T>(url, filters, keyOf);
+  const refresh = () => {
+    list.refresh();
+    onRefresh?.();
+  };
 
   return (
     <FlatList
@@ -39,7 +45,7 @@ export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty }:
       renderItem={({ item }) => <View style={{ flex: 1 / columns }}>{renderItem(item)}</View>}
       contentContainerStyle={[styles.content, { padding: gutter }]}
       keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={list.isRefreshing} onRefresh={list.refresh} />}
+      refreshControl={<RefreshControl refreshing={list.isRefreshing} onRefresh={refresh} />}
       onEndReachedThreshold={0.4}
       onEndReached={list.loadMore}
       ListHeaderComponent={
