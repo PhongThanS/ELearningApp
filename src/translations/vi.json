@@ -5,8 +5,11 @@
     "viewAll": "Xem tất cả",
     "clearSearch": "Xóa từ khóa",
     "stale": "Không kết nối được máy chủ. Dữ liệu có thể đã cũ.",
+    "staleServer": "Máy chủ đang báo lỗi. Dữ liệu có thể đã cũ.",
     "empty": "Chưa có dữ liệu.",
-    "loading": "Đang tải…"
+    "loading": "Đang tải…",
+    "loadMore": "Tải thêm",
+    "missingImage": "(ảnh không hiển thị được)"
   },
   "tabs": {
     "exams": "Đề thi",
@@ -205,6 +208,75 @@
     "SUBMITTED": "Đã nộp",
     "AUTO_SUBMITTED": "Tự động nộp",
     "CANCELLED": "Đã hủy"
+  },
+  "result": {
+    "title": "Kết quả bài thi",
+    "view": "Xem kết quả",
+    "reason": {
+      "TIME_EXPIRED": "Hết giờ",
+      "FORCED_BY_ADMIN": "Quản trị viên buộc nộp"
+    },
+    "percentage": "Tỉ lệ",
+    "correct": "Số câu đúng",
+    "wrong": "Chưa đúng",
+    "duration": "Làm trong",
+    "detail": "Chi tiết từng câu",
+    "review": "Xem lại bài",
+    "reviewFrom": "Bạn có thể xem lại bài từ {{time}}.",
+    "reviewLater": "Chi tiết câu hỏi và đáp án sẽ hiển thị khi giáo viên mở quyền xem lại.",
+    "pendingManual": "Bài có câu tự luận đang chờ chấm. Điểm và phần xem lại bài sẽ có khi giáo viên chấm xong, theo cài đặt của đề.",
+    "autoScore": "Điểm phần tự động chấm: {{score}}/{{max}}",
+    "hiddenUntil": "Đã nộp bài. Điểm sẽ được công bố lúc {{time}}.",
+    "hidden": "Đã nộp bài. Điểm chưa được công bố.",
+    "inProgress": "Lượt thi này chưa nộp. Hãy làm tiếp trên trang web.",
+    "notFound": "Không tìm thấy lượt thi.",
+    "back": "Quay lại"
+  },
+  "review": {
+    "title": "Xem lại bài",
+    "notAllowed": "Chưa thể xem lại bài này.",
+    "backToResult": "Về kết quả",
+    "question": "Câu {{number}}",
+    "previous": "Trước",
+    "next": "Sau",
+    "status": {
+      "CORRECT": "Đúng",
+      "WRONG": "Sai",
+      "VOIDED": "Bị hủy",
+      "ESSAY": "Tự luận"
+    },
+    "cellLabel": "Câu {{number}}, {{status}}",
+    "voidedNote": "Câu đã bị hủy — mọi người được trọn điểm",
+    "score": "{{score}}/{{max}} điểm",
+    "essayNoScore": "Tự luận · không tính điểm",
+    "essayScore": "Tự luận · {{score}}/{{max}} điểm",
+    "timeSpent": "Thời gian làm {{time}}",
+    "slow": "Làm lâu",
+    "picked": "Bạn chọn",
+    "pickedCorrect": "Bạn chọn · đúng",
+    "answerKey": "Đáp án đúng",
+    "yourAnswer": "Bài làm",
+    "yourAnswerValue": "Bài làm: {{value}}",
+    "answerKeyValue": "Đáp án đúng: {{value}}",
+    "blank": "Bỏ trống",
+    "notChosen": "Chưa chọn",
+    "true": "Đúng",
+    "false": "Sai",
+    "graded": "Bài đã chữa",
+    "comment": "Nhận xét của giáo viên",
+    "explanation": "Lời giải",
+    "modelAnswer": "Đáp án mẫu",
+    "hint": "Gợi ý",
+    "viewLarge": "Xem lớn",
+    "latexError": "Có công thức chưa hiển thị được. Hãy xem câu này trên trang web."
+  },
+  "images": {
+    "open": "Phóng to ảnh trang {{page}}",
+    "broken": "(ảnh không hiển thị được)",
+    "reload": "Tải lại ảnh",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "close": "Đóng"
   },
   "errors": {
     "NETWORK_ERROR": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",

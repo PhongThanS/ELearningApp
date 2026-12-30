@@ -5,4 +5,6 @@ const isValid = __DEV__ ? /^https?:\/\/.+/.test(raw) : /^https:\/\/.+/.test(raw)
 
 export const env = {
   apiBaseUrl: isValid ? `${raw}/api` : null,
+  /** Gốc để ghép các link ảnh tương đối (`/api/media/…`) mà server trả. */
+  origin: isValid ? raw : null,
 };

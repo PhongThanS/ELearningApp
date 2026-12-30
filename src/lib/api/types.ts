@@ -152,8 +152,8 @@ export interface AttendanceHistoryItem {
 }
 
 /**
- * Điểm danh một tháng của chính mình. API còn trả điểm trung bình, hạng theo BTVN (khác hạng ở điểm tháng) và thông tin
- * liên hệ phụ huynh: app không khai báo, không dùng.
+ * Điểm danh một tháng của chính mình. API còn trả điểm trung bình, hạng theo BTVN (khác hạng ở điểm tháng): app không
+ * khai báo, không dùng. Thông tin liên hệ phụ huynh server luôn để null khi người gọi là học sinh.
  */
 export interface AttendanceStudentHistory {
   items: AttendanceHistoryItem[];
@@ -168,4 +168,78 @@ export interface StudentCategoryScore {
   examCount: number;
   averagePercentage: number;
   bestPercentage: number;
+}
+
+export type QuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'FILL_IN' | 'ESSAY';
+export type AnswerDataType = 'TEXT' | 'NUMBER';
+export type ContentFormat = 'PLAIN' | 'MARKDOWN';
+export type SubmitReason = 'STUDENT' | 'TIME_EXPIRED' | 'FORCED_BY_ADMIN';
+
+export interface PlayerOption {
+  code: string;
+  content: string;
+}
+
+/** Ảnh bài làm hoặc ảnh đã chữa; `url` là link ký có hạn (1–2 giờ), `order` là số trang. */
+export interface AnswerImage {
+  id: string;
+  url: string;
+  order: number;
+}
+
+/** Một câu khi xem lại: server chỉ trả khi chính sách cho phép. */
+export interface ReviewQuestion {
+  id: string;
+  order: number;
+  content: string;
+  contentFormat: ContentFormat;
+  type: QuestionType;
+  answerDataType: AnswerDataType | null;
+  maxScore: number;
+  options: PlayerOption[];
+  selectedOptions: string[];
+  /** Câu Đúng / Sai nhiều ý: JSON `{"A": true, "B": false}`. */
+  answerText: string | null;
+  correctOptions: string[];
+  acceptedAnswers: string[];
+  correctAnswerNumber: number | null;
+  isCorrect: boolean;
+  score: number;
+  isVoided: boolean;
+  explanation: string | null;
+  manualComment: string | null;
+  theoryBasis: string | null;
+  timeSpentSeconds: number | null;
+  /** Vượt mức này là "làm lâu"; null = không nhắc. */
+  slowThresholdSeconds: number | null;
+  images: AnswerImage[] | null;
+  gradedImages: AnswerImage[] | null;
+}
+
+/** Kết quả một lượt đã nộp, server đã áp chính sách hiển thị: điểm là null khi chưa được xem. */
+export interface StudentResult {
+  attemptId: string;
+  examId: string;
+  examName: string;
+  attemptNumber: number;
+  status: AttemptStatus;
+  submitReason: SubmitReason | null;
+  submittedAt: string | null;
+  durationSeconds: number | null;
+  scoreVisible: boolean;
+  totalScore: number | null;
+  maxScore: number | null;
+  percentage: number | null;
+  correctCount: number | null;
+  totalQuestion: number;
+  passed: boolean | null;
+  reviewAvailable: boolean;
+  reviewAvailableAt: string | null;
+  questions: ReviewQuestion[] | null;
+  pendingManualGrading: boolean;
+  /** Ảnh trong nội dung câu: id → link ký. */
+  media?: Record<string, string> | null;
+  /** Điểm phần tự động chấm, có cả khi còn chờ chấm tay; null = chưa được xem điểm. */
+  autoScore?: number | null;
+  autoMaxScore?: number | null;
 }

@@ -11,7 +11,7 @@ import { SkeletonCards } from '@/components/skeleton-cards';
 import { StateView } from '@/components/state-view';
 import { useLayout } from '@/components/use-layout';
 import { colors, maxWidth, spacing, touchSize, typography } from '@/lib/theme';
-import { type AssignedFilter, assignedState, countAssigned, filterAssigned } from './exam-logic';
+import { type AssignedFilter, assignedState, countAssigned, filterAssigned } from '@/lib/exam-logic';
 import type { useAssignedExams } from './queries';
 import { SearchBox } from './search-box';
 
@@ -37,7 +37,7 @@ export function AssignedExams({ query, onOpen }: AssignedExamsProps) {
 
   const header = (
     <View style={styles.header}>
-      {query.data && query.isError && !query.isFetching ? <StaleBanner onRetry={retry} /> : null}
+      {query.data && query.isError && !query.isFetching ? <StaleBanner error={query.error} onRetry={retry} /> : null}
       {doing.length > 0 ? (
         <View style={styles.doing}>
           <Text accessibilityRole="header" style={styles.doingTitle}>

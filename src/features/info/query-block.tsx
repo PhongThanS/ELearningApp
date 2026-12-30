@@ -29,7 +29,7 @@ export function QueryBlock<T>({ query, skeleton = 1, children }: QueryBlockProps
   }
   return (
     <View style={styles.block}>
-      {query.isError && !query.isFetching ? <StaleBanner onRetry={retry} /> : null}
+      {query.isError && !query.isFetching ? <StaleBanner error={query.error} onRetry={retry} /> : null}
       {children(query.data)}
     </View>
   );

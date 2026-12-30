@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { request } from '@/lib/api/client';
 import { loadAllPages } from '@/lib/api/paging';
 import type { Paged, StudentExamDetail, StudentExamItem } from '@/lib/api/types';
-import { sortAssigned } from './exam-logic';
+import { sortAssigned } from '@/lib/exam-logic';
 
 const URL = '/student/exams';
 const PAGE_SIZE = 100;

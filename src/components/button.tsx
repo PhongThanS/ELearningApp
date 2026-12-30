@@ -19,9 +19,12 @@ interface ButtonProps {
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
+  /** Khi chữ trên nút không đủ nghĩa (dấu + −). */
+  accessibilityLabel?: string;
 }
 
-export function Button({ title, onPress, variant = 'primary', icon, loading = false, disabled = false }: ButtonProps) {
+export function Button(props: ButtonProps) {
+  const { title, onPress, variant = 'primary', icon, loading = false, disabled = false, accessibilityLabel } = props;
   const { filled, tint } = variants[variant];
   const background = disabled ? colors.neutralSoft : filled ? tint : 'transparent';
   const border = disabled ? colors.border : tint;
@@ -29,6 +32,7 @@ export function Button({ title, onPress, variant = 'primary', icon, loading = fa
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ busy: loading, disabled: disabled || loading }}
       disabled={disabled || loading}
       onPress={onPress}

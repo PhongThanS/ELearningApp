@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { isNetworkError } from '@/lib/api/client';
 import { colors, radius, spacing, touchSize, typography } from '@/lib/theme';
 import { Icon, type IconName } from './icon';
 
@@ -34,10 +35,17 @@ export function Banner({ message, tone = 'warning', icon = 'alert', action }: Ba
   );
 }
 
-/** Dữ liệu đang hiện vẫn dùng được nhưng lần tải mới nhất lỗi. */
-export function StaleBanner({ onRetry }: { onRetry: () => void }) {
+/** Dữ liệu đang hiện vẫn dùng được nhưng lần tải mới nhất lỗi: mất mạng và server báo lỗi nói khác nhau. */
+export function StaleBanner({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useTranslation();
-  return <Banner icon="offline" message={t('common.stale')} action={{ label: t('common.retry'), onPress: onRetry }} />;
+  const offline = isNetworkError(error);
+  return (
+    <Banner
+      icon={offline ? 'offline' : 'alert'}
+      message={t(offline ? 'common.stale' : 'common.staleServer')}
+      action={{ label: t('common.retry'), onPress: onRetry }}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

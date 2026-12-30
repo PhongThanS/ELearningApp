@@ -8,7 +8,7 @@ import { EvaluationBadge } from '@/components/evaluation-badge';
 import { SkeletonCards } from '@/components/skeleton-cards';
 import { StateView } from '@/components/state-view';
 import { useLayout } from '@/components/use-layout';
-import { evaluateScore } from '@/features/exams/attempt-logic';
+import { evaluateScore } from '@/lib/attempt-logic';
 import type { StudentCategoryScore } from '@/lib/api/types';
 import { formatScore } from '@/lib/format';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
@@ -38,7 +38,7 @@ export function CategoryScoresScreen() {
       refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={retry} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          {query.data && query.isError && !query.isFetching ? <StaleBanner onRetry={retry} /> : null}
+          {query.data && query.isError && !query.isFetching ? <StaleBanner error={query.error} onRetry={retry} /> : null}
           <Meta>{t('categoryScores.note')}</Meta>
         </View>
       }

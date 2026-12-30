@@ -133,4 +133,3 @@ it('mở app bị giới hạn tần suất thì báo đúng lý do, lỗi khác
   jest.useRealTimers();
   expect(state()).toMatchObject({ status: 'unreachable', unreachableCode: 'NETWORK_ERROR' });
 });
-

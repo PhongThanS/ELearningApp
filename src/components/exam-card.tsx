@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type AssignedState, assignedState, dueDisplay, isUntimed } from '@/features/exams/exam-logic';
+import { type AssignedState, assignedState, dueDisplay, isUntimed } from '@/lib/exam-logic';
 import type { StudentExamItem } from '@/lib/api/types';
 import { formatDateTime, formatScore } from '@/lib/format';
+import { openResult } from '@/lib/open-result';
 import { colors, spacing, touchSize, typography } from '@/lib/theme';
 import { Button } from './button';
 import { cardStyle, Meta } from './card';
@@ -18,12 +19,13 @@ const badges: Record<AssignedState, { icon: IconName; tone: Tone }> = {
   DONE: { icon: 'check', tone: 'success' },
 };
 
-/** Thẻ đề ở danh sách. App chưa làm bài được nên mọi đề còn mở được đều chỉ có nút "Xem đề". */
+/** Thẻ đề ở danh sách. Đã nộp thì mở kết quả; app chưa làm bài được nên còn lại chỉ có nút "Xem đề". */
 export function ExamCard({ exam, onOpen }: { exam: StudentExamItem; onOpen: (examId: string) => void }) {
   const { t } = useTranslation();
   const state = assignedState(exam);
   const overdue = state === 'OVERDUE';
   const open = () => onOpen(exam.examId);
+  const resultId = state === 'DONE' ? exam.latestAttemptId : null;
 
   const due = dueDisplay(exam);
   const dueValue =
@@ -77,6 +79,8 @@ export function ExamCard({ exam, onOpen }: { exam: StudentExamItem; onOpen: (exa
 
       {overdue ? (
         <Button title={t('exam.expired')} disabled />
+      ) : resultId ? (
+        <Button title={t('result.view')} variant="outline" onPress={() => openResult(resultId)} />
       ) : (
         <Button title={t('exam.view')} variant={state === 'DOING' || state === 'TODO' ? 'primary' : 'outline'} onPress={open} />
       )}

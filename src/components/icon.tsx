@@ -1,6 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
-import { View } from 'react-native';
+import { type ColorValue, Platform, useWindowDimensions, View } from 'react-native';
 
 import { colors } from '@/lib/theme';
 
@@ -33,11 +32,25 @@ const symbols = {
 
 export type IconName = keyof typeof symbols;
 
+/**
+ * Android vẽ icon bằng chữ nên chữ phóng theo cỡ chữ hệ thống còn khung giữ nguyên, icon bị cắt: chia trước cho
+ * `fontScale`. iOS vẽ SF Symbols đúng kích thước.
+ */
+export function symbolSize(size: number, fontScale: number, os: string): number {
+  return os === 'android' ? size / fontScale : size;
+}
+
 /** Icon trang trí: luôn đi kèm chữ (hoặc nhãn đọc ở nút bọc ngoài) nên ẩn với trình đọc màn hình. */
 export function Icon({ name, size = 20, color = colors.muted }: { name: IconName; size?: number; color?: ColorValue }) {
+  const { fontScale } = useWindowDimensions();
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <SymbolView name={symbols[name]} size={size} tintColor={color} />
+      <SymbolView
+        name={symbols[name]}
+        size={symbolSize(size, fontScale, Platform.OS)}
+        style={{ width: size, height: size }}
+        tintColor={color}
+      />
     </View>
   );
 }

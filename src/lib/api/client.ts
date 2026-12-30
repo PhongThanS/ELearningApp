@@ -183,6 +183,11 @@ export function toApiError(error: unknown): ApiError {
   return new ApiError(0, 'UNKNOWN', error instanceof Error ? error.message : String(error));
 }
 
+/** Không nhận được phản hồi của server (mất mạng, hết thời gian chờ), khác với server trả lỗi. */
+export function isNetworkError(error: unknown): boolean {
+  return toApiError(error).status === 0;
+}
+
 /** Gọi API và trả về `data` của ApiResponse. */
 export async function request<T>(config: AxiosRequestConfig): Promise<T> {
   if (!env.apiBaseUrl) {

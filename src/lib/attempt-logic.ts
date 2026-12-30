@@ -38,3 +38,8 @@ export function attemptOutcome(
   }
   return { kind: attempt.pendingManualGrading ? 'GRADING' : 'SCORE_HIDDEN' };
 }
+
+/** Chỉ lượt đã nộp mới có kết quả để mở: đang làm chưa có, đã hủy không bấm được. */
+export function canOpenResult(status: StudentAttemptSummary['status']): boolean {
+  return status === 'SUBMITTED' || status === 'AUTO_SUBMITTED';
+}

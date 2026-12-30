@@ -50,7 +50,7 @@ export function ClassListScreen() {
       )}
       contentContainerStyle={[styles.content, { padding: gutter }]}
       refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={retry} />}
-      ListHeaderComponent={query.data && query.isError && !query.isFetching ? <StaleBanner onRetry={retry} /> : undefined}
+      ListHeaderComponent={query.data && query.isError && !query.isFetching ? <StaleBanner error={query.error} onRetry={retry} /> : undefined}
       ListEmptyComponent={
         query.isPending ? (
           <SkeletonCards count={2} />

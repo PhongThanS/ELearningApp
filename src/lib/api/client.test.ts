@@ -1,6 +1,6 @@
 import { deferredReply, fail, fakeServer, type FakeReply, ok } from '@/test/fake-server';
 
-import { ApiError, refreshSession, request, setSessionHandlers, settleRefresh, startSession } from './client';
+import { ApiError, isNetworkError, refreshSession, request, setSessionHandlers, settleRefresh, startSession } from './client';
 
 jest.mock('@/lib/env', () => ({ env: { apiBaseUrl: 'http://test.local/api' } }));
 
@@ -143,4 +143,11 @@ describe('phiên đổi trong lúc chờ refresh', () => {
     expect(fakeServer.count(REFRESH)).toBe(0);
     expect(await currentToken()).toBe('Bearer other');
   });
+});
+
+it('dải báo dữ liệu cũ chỉ nói mất kết nối khi không có phản hồi của server', () => {
+  expect(isNetworkError(new ApiError(0, 'NETWORK_ERROR', 'Network Error'))).toBe(true);
+  for (const status of [403, 429, 500, 503]) {
+    expect(isNetworkError(new ApiError(status, 'UNKNOWN', 'lỗi'))).toBe(false);
+  }
 });

@@ -49,7 +49,7 @@ export function ClassDetailScreen() {
       onRefresh={retry}
       header={
         <View style={styles.header}>
-          {classes.isError && !classes.isFetching ? <StaleBanner onRetry={retry} /> : null}
+          {classes.isError && !classes.isFetching ? <StaleBanner error={classes.error} onRetry={retry} /> : null}
           <ClassInfo classroom={classroom} />
           <Text accessibilityRole="header" style={styles.heading}>
             {t('classes.examsTitle')}

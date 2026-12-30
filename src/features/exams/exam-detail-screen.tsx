@@ -1,20 +1,24 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AttemptScore } from '@/components/attempt-score';
 import { Banner, StaleBanner } from '@/components/banner';
 import { Card, Meta } from '@/components/card';
+import { LinkCard } from '@/components/link-card';
+import { RichContent } from '@/components/rich-content/rich-content';
 import { StateView } from '@/components/state-view';
 import { StatusBadge, type Tone } from '@/components/status-badge';
 import { useLayout } from '@/components/use-layout';
 import { toApiError } from '@/lib/api/client';
 import type { ExamAvailability, StudentExamDetail } from '@/lib/api/types';
+import { canOpenResult } from '@/lib/attempt-logic';
 import { formatDateTime, formatScore } from '@/lib/format';
+import { openResult } from '@/lib/open-result';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
-import { examNotice, hasUnlimitedAttempts, isUntimed, shortTimeMinutes } from './exam-logic';
+import { examNotice, hasUnlimitedAttempts, isUntimed, shortTimeMinutes } from '@/lib/exam-logic';
 import { useStudentExam } from './queries';
 
 const availabilityTones: Record<ExamAvailability, Tone> = {
@@ -29,6 +33,7 @@ const availabilityTones: Record<ExamAvailability, Tone> = {
 export function ExamDetailScreen() {
   const { t } = useTranslation();
   const { gutter } = useLayout();
+  const { width } = useWindowDimensions();
   const { examId } = useLocalSearchParams<{ examId: string }>();
   const query = useStudentExam(examId);
   const retry = () => void query.refetch();
@@ -57,7 +62,7 @@ export function ExamDetailScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { padding: gutter }]}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={retry} />}>
-        {query.isError && !query.isFetching ? <StaleBanner onRetry={retry} /> : null}
+        {query.isError && !query.isFetching ? <StaleBanner error={query.error} onRetry={retry} /> : null}
 
         <Text accessibilityRole="header" style={styles.name}>
           {exam.name}
@@ -83,7 +88,8 @@ export function ExamDetailScreen() {
 
         {exam.instructions ? (
           <Card title={t('exam.instructions')}>
-            <Text style={styles.text}>{exam.instructions}</Text>
+            {/* Bề rộng trong thẻ: trừ lề trang, lề và viền của thẻ */}
+            <RichContent content={exam.instructions} width={Math.min(width, maxWidth.reading) - gutter * 2 - spacing.lg * 2 - 2} />
           </Card>
         ) : null}
 
@@ -93,7 +99,9 @@ export function ExamDetailScreen() {
           </Text>
         ) : null}
         {exam.attempts.map((attempt) => (
-          <Card key={attempt.attemptId}>
+          <LinkCard
+            key={attempt.attemptId}
+            onPress={canOpenResult(attempt.status) ? () => openResult(attempt.attemptId) : undefined}>
             <Meta tone="text">
               {t('exam.attemptNumber', { number: attempt.attemptNumber })} ·{' '}
               {formatDateTime(attempt.submittedAt ?? attempt.startedAt)}
@@ -102,7 +110,7 @@ export function ExamDetailScreen() {
                 : ''}
             </Meta>
             <AttemptScore attempt={attempt} />
-          </Card>
+          </LinkCard>
         ))}
       </ScrollView>
 

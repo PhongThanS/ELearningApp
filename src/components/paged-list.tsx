@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 import { type PageFilters, usePagedQuery } from '@/lib/api/paging';
 import { colors, maxWidth, spacing } from '@/lib/theme';
 import { StaleBanner } from './banner';
+import { Button } from './button';
 import { SkeletonCards } from './skeleton-cards';
 import { StateView } from './state-view';
 import { useLayout } from './use-layout';
@@ -24,7 +25,7 @@ interface PagedListProps<T> {
   onRefresh?: () => void;
 }
 
-/** Danh sách phân trang phía server, tải thêm khi cuộn tới cuối, kéo xuống để làm mới. */
+/** Danh sách phân trang phía server, tải thêm khi cuộn tới cuối hoặc bấm "Tải thêm", kéo xuống để làm mới. */
 export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty, onRefresh }: PagedListProps<T>) {
   const { t } = useTranslation();
   const { columns, gutter } = useLayout();
@@ -53,7 +54,7 @@ export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty, o
         header || list.refreshError ? (
           <View style={styles.header}>
             {header}
-            {list.refreshError ? <StaleBanner onRetry={list.retry} /> : null}
+            {list.refreshError ? <StaleBanner error={list.refreshError} onRetry={list.retry} /> : null}
           </View>
         ) : undefined
       }
@@ -67,10 +68,12 @@ export function PagedList<T>({ url, filters, keyOf, renderItem, header, empty, o
         )
       }
       ListFooterComponent={
-        list.moreError ? (
+        list.footer === 'error' ? (
           <StateView error={list.moreError} onRetry={list.retry} />
-        ) : list.isLoadingMore ? (
+        ) : list.footer === 'loading' ? (
           <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
+        ) : list.footer === 'more' ? (
+          <Button title={t('common.loadMore')} onPress={list.loadMore} variant="outline" />
         ) : undefined
       }
     />

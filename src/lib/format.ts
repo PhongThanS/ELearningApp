@@ -18,3 +18,11 @@ export function formatDateOnly(value: string): string {
 export function formatScore(value: number | null): string {
   return value == null ? '—' : String(Number(value.toFixed(2))).replace('.', ',');
 }
+
+/** Số giây thành mm:ss, từ một giờ trở lên thành h:mm:ss, như bản web. */
+export function formatDuration(totalSeconds: number): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  const hours = Math.floor(totalSeconds / 3600);
+  const rest = `${two(Math.floor((totalSeconds % 3600) / 60))}:${two(Math.floor(totalSeconds % 60))}`;
+  return hours > 0 ? `${hours}:${rest}` : rest;
+}

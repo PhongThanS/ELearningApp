@@ -150,4 +150,3 @@ it('còn dưới 1 phút thì ghi "chưa tới 1 phút", không ghi "khoảng 0 
   expect(i18n.t('exam.shortTime', { time: 'T', count: count! })).toBe('Đề đóng lúc T, bạn chỉ còn chưa tới 1 phút.');
   expect(i18n.t('exam.shortTime', { time: 'T', count: 5 })).toBe('Đề đóng lúc T, bạn chỉ còn khoảng 5 phút.');
 });
-

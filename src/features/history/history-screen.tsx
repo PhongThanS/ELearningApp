@@ -3,17 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AttemptScore } from '@/components/attempt-score';
-import { cardStyle, Meta } from '@/components/card';
+import { Meta } from '@/components/card';
+import { LinkCard } from '@/components/link-card';
 import { PagedList } from '@/components/paged-list';
 import { SegmentedControl } from '@/components/segmented-control';
 import { useLayout } from '@/components/use-layout';
 import type { ExamKind, StudentHistoryItem } from '@/lib/api/types';
+import { canOpenResult } from '@/lib/attempt-logic';
 import { formatDateTime } from '@/lib/format';
+import { openResult } from '@/lib/open-result';
 import { colors, maxWidth, spacing, typography } from '@/lib/theme';
 
 const keyOf = (item: StudentHistoryItem) => item.attemptId;
 
-/** Lịch sử làm bài. App chưa có màn kết quả và làm bài nên các dòng không bấm được. */
+/** Lịch sử làm bài. Lượt đã nộp mở Kết quả; lượt đang làm và đã hủy không bấm được. */
 export function HistoryScreen() {
   const { t } = useTranslation();
   const { gutter } = useLayout();
@@ -40,7 +43,9 @@ export function HistoryScreen() {
         header={kind === 'PRACTICE' ? <Meta>{t('history.practiceNote')}</Meta> : null}
         empty={{ message: t(kind === 'PRACTICE' ? 'history.emptyPractice' : 'history.emptyGraded') }}
         renderItem={(item) => (
-          <View style={styles.card}>
+          <LinkCard
+            style={styles.card}
+            onPress={canOpenResult(item.status) ? () => openResult(item.attemptId) : undefined}>
             <Text style={styles.name}>{item.examName}</Text>
             <Meta>
               {t('exam.attemptNumber', { number: item.attemptNumber })} ·{' '}
@@ -49,7 +54,7 @@ export function HistoryScreen() {
                 : t('history.startedAt', { time: formatDateTime(item.startedAt) })}
             </Meta>
             <AttemptScore attempt={item} />
-          </View>
+          </LinkCard>
         )}
       />
     </View>
@@ -59,6 +64,6 @@ export function HistoryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   segments: { width: '100%', maxWidth: maxWidth.list, alignSelf: 'center', paddingTop: spacing.md },
-  card: { ...cardStyle, flexGrow: 1 },
+  card: { flexGrow: 1 },
   name: { ...typography.title, color: colors.text },
 });

@@ -1,4 +1,4 @@
-import { attemptOutcome, evaluateScore } from './attempt-logic';
+import { attemptOutcome, canOpenResult, evaluateScore } from './attempt-logic';
 
 const attempt = (over: Partial<Parameters<typeof attemptOutcome>[0]>): Parameters<typeof attemptOutcome>[0] => ({
   status: 'SUBMITTED',
@@ -40,4 +40,13 @@ it('scoreVisible = false: không lộ điểm hay đánh giá, kể cả khi d�
 it('lượt đang làm và lượt đã hủy không có điểm', () => {
   expect(attemptOutcome(attempt({ status: 'IN_PROGRESS' }))).toEqual({ kind: 'IN_PROGRESS' });
   expect(attemptOutcome(attempt({ status: 'CANCELLED' }))).toEqual({ kind: 'CANCELLED' });
+});
+
+it.each([
+  ['SUBMITTED', true],
+  ['AUTO_SUBMITTED', true],
+  ['IN_PROGRESS', false],
+  ['CANCELLED', false],
+] as const)('lượt %s bấm mở Kết quả được: %s', (status, expected) => {
+  expect(canOpenResult(status)).toBe(expected);
 });

@@ -57,6 +57,8 @@ function RootNavigator() {
         <Stack.Screen name="classes/index" options={{ title: i18n.t('classes.title') }} />
         <Stack.Screen name="classes/[classId]" options={{ title: i18n.t('classes.detail') }} />
         <Stack.Screen name="category-scores" options={{ title: i18n.t('categoryScores.title') }} />
+        <Stack.Screen name="results/[attemptId]/index" options={{ title: i18n.t('result.title') }} />
+        <Stack.Screen name="results/[attemptId]/review" options={{ title: i18n.t('review.title') }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="change-password" options={{ title: i18n.t('auth.changePassword') }} />

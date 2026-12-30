@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { attemptOutcome } from '@/features/exams/attempt-logic';
+import { attemptOutcome } from '@/lib/attempt-logic';
 import type { StudentAttemptSummary } from '@/lib/api/types';
 import { formatScore } from '@/lib/format';
 import { colors, spacing, typography } from '@/lib/theme';

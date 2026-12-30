@@ -2,7 +2,7 @@ import { InfiniteQueryObserver, QueryClient } from '@tanstack/react-query';
 
 import { fakeServer, ok } from '@/test/fake-server';
 
-import { loadAllPages, pagedErrors, pagedQueryOptions } from './paging';
+import { loadAllPages, pagedErrors, pagedFooter, pagedQueryOptions } from './paging';
 import type { Paged } from './types';
 
 jest.mock('@/lib/env', () => ({ env: { apiBaseUrl: 'http://test.local/api' } }));
@@ -108,5 +108,32 @@ describe('pagedQueryOptions', () => {
     const first = observe(newClient());
     await first.refetch();
     expect(pagedErrors(first.getCurrentResult())).toEqual({ refreshError: null, moreError: null });
+  });
+
+  it('BUG-02: còn trang sau mà không đang tải thì cuối danh sách có nút "Tải thêm"', async () => {
+    let online = true;
+    fakeServer.use((config) => (online ? ok(paged(['a'], config.params.page, 2)) : 'network'));
+    const list = observe(newClient());
+    const footer = () => pagedFooter(list.getCurrentResult());
+    // Có người đăng ký như màn hình thì kết quả mới đổi trong lúc đang tải
+    const unsubscribe = list.subscribe(() => {});
+    await list.refetch();
+    expect(footer()).toBe('more');
+
+    // Làm mới lỗi rồi "Thử lại": chỉ tải lại trang 1, FlatList không gọi lại onEndReached
+    online = false;
+    await list.refetch();
+    expect(footer()).toBe('error');
+    online = true;
+    const retrying = list.refetch();
+    expect(footer()).toBeNull();
+    await retrying;
+    expect(footer()).toBe('more');
+
+    const loading = list.fetchNextPage();
+    expect(footer()).toBe('loading');
+    await loading;
+    expect(footer()).toBeNull();
+    unsubscribe();
   });
 });

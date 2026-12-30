@@ -39,20 +39,32 @@ export function pagedErrors<E>(state: PagedState<E>) {
   };
 }
 
+/**
+ * Cuối danh sách hiện gì. FlatList chỉ gọi onEndReached một lần cho mỗi chiều dài nội dung, lần gọi đó có thể rơi vào
+ * lúc đang tải hoặc đang lỗi: còn trang sau mà không đang tải thì phải có nút để người dùng tự tải.
+ */
+export function pagedFooter<E>(state: PagedState<E> & { isFetchingNextPage: boolean }): 'error' | 'loading' | 'more' | null {
+  if (pagedErrors(state).moreError) return 'error';
+  if (state.isFetchingNextPage) return 'loading';
+  return state.hasNextPage && !state.isFetching ? 'more' : null;
+}
+
 /** Danh sách phân trang phía server. Mỗi bộ lọc có dữ liệu riêng; lỗi ở trang sau không làm mất các dòng đã tải. */
 export function usePagedQuery<T>(url: string, filters: PageFilters | undefined, keyOf: (item: T) => string) {
   const query = useInfiniteQuery(pagedQueryOptions<T>(url, filters));
   const { data } = query;
   const items = useMemo(() => uniqueBy(data?.pages.flatMap((page) => page.items) ?? [], keyOf), [data, keyOf]);
   // Đọc từng trường: TanStack Query chỉ vẽ lại khi trường đã đọc thay đổi
-  const { refreshError, moreError } = pagedErrors({
+  const state = {
     data,
     error: query.error,
     isError: query.isError,
     isFetching: query.isFetching,
     isFetchNextPageError: query.isFetchNextPageError,
+    isFetchingNextPage: query.isFetchingNextPage,
     hasNextPage: query.hasNextPage,
-  });
+  };
+  const { refreshError, moreError } = pagedErrors(state);
 
   return {
     items,
@@ -64,12 +76,13 @@ export function usePagedQuery<T>(url: string, filters: PageFilters | undefined, 
     refreshError,
     /** Còn dòng chưa tải được: hiện ở cuối danh sách. */
     moreError,
-    isLoadingMore: query.isFetchingNextPage,
+    /** Cuối danh sách: lỗi, vòng quay, nút "Tải thêm" hoặc không gì. */
+    footer: pagedFooter(state),
     isRefreshing: query.isRefetching,
     refresh: () => void query.refetch(),
     /** Thử lại đúng phần bị lỗi. */
     retry: () => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()),
-    /** Gọi khi cuộn tới cuối; tự bỏ qua khi đang tải, đang lỗi hoặc đã hết trang. */
+    /** Gọi khi cuộn tới cuối hoặc bấm "Tải thêm"; tự bỏ qua khi đang tải, đang lỗi hoặc đã hết trang. */
     loadMore: () => {
       if (query.hasNextPage && !query.isFetching && !query.isError) {
         void query.fetchNextPage();

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import type { Evaluation } from '@/features/exams/attempt-logic';
+import type { Evaluation } from '@/lib/attempt-logic';
 import { StatusBadge, type Tone } from './status-badge';
 
 const tones: Record<Evaluation, Tone> = {
